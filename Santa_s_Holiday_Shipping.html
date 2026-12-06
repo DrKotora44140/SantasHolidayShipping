@@ -1,0 +1,3139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Santa's Holiday Shipping — Interactive Rhythm Train</title>
+  <style>
+    /* =========================================================================
+       SELF-CONTAINED WORKSHOP & RHYTHM STUDIO STYLES (ZERO EXTERNAL DEPENDENCIES)
+       ========================================================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg-workshop: #eef0f3;
+      --slate-950: #020617;
+      --slate-900: #0f172a;
+      --slate-800: #1e293b;
+      --slate-700: #334155;
+      --slate-600: #475569;
+      --slate-300: #cbd5e1;
+      --slate-200: #e2e8f0;
+      --crimson: #d31924;
+      --crimson-dark: #9b111a;
+      --gold-card: #efe2a4;
+      --gold-border: #b59d4a;
+      --gold-inner: #fbf4d4;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+    }
+
+    body {
+      font-family: 'Trebuchet MS', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-workshop);
+      color: var(--slate-900);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Toast Notification Banner */
+    .toast-banner {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translate(-50%, -18px);
+      z-index: 1000;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .toast-banner.visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+    .toast-pill {
+      background: rgba(15, 23, 42, 0.96);
+      color: #ffffff;
+      border: 2px solid #facc15;
+      border-radius: 999px;
+      padding: 8px 18px;
+      font-size: 13px;
+      font-weight: 800;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    /* Top Control Toolbar */
+    .top-toolbar {
+      background: var(--slate-900);
+      color: #ffffff;
+      border-bottom: 3px solid var(--slate-700);
+      padding: 8px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+    }
+    .toolbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .control-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--slate-800);
+      border: 1.5px solid var(--slate-600);
+      border-radius: 10px;
+      padding: 5px 10px;
+    }
+    .control-box select {
+      background: transparent;
+      color: #fde68a;
+      font-weight: 800;
+      font-size: 13px;
+      border: none;
+      outline: none;
+      cursor: pointer;
+    }
+    .control-box select option {
+      color: var(--slate-900);
+      background: #ffffff;
+    }
+    .tempo-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #cbd5e1;
+    }
+    .tempo-slider {
+      width: 96px;
+      accent-color: #ef4444;
+      cursor: pointer;
+    }
+    .tempo-readout {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-weight: 800;
+      font-size: 12px;
+      color: #fde047;
+      min-width: 58px;
+      text-align: right;
+    }
+
+    /* Action Buttons */
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 7px 13px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+    .btn:hover {
+      filter: brightness(1.07);
+    }
+    .btn:active {
+      transform: translateY(1px);
+    }
+    .btn-play {
+      background: linear-gradient(180deg, #10b981, #059669);
+      color: #ffffff;
+      border-bottom: 3px solid #065f46;
+    }
+    .btn-play.playing {
+      background: linear-gradient(180deg, #f59e0b, #d97706);
+      border-bottom: 3px solid #92400e;
+    }
+    .btn-amber {
+      background: #facc15;
+      color: var(--slate-950);
+      border-bottom: 3px solid #ca8a04;
+    }
+    .btn-slate {
+      background: var(--slate-700);
+      color: #f8fafc;
+      border: 1px solid var(--slate-600);
+    }
+    .btn-record {
+      background: linear-gradient(180deg, #ef4444, #dc2626);
+      color: #ffffff;
+      border-bottom: 3px solid #991b1b;
+    }
+    .rec-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #ffffff;
+      display: inline-block;
+    }
+    .rec-dot.pulse {
+      animation: dotPing 1s infinite;
+    }
+    @keyframes dotPing {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.3; transform: scale(1.3); }
+    }
+
+    /* Unified 1280x550 SVG Stage Wrapper */
+    .stage-wrapper {
+      width: 100%;
+      background: var(--bg-workshop);
+      border-bottom: 4px solid #3f312b;
+      position: relative;
+    }
+    .stage-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      width: 100%;
+      position: relative;
+    }
+    #unifiedStageSvg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Floating Live Playback Status Pill */
+    .stage-status-pill {
+      position: absolute;
+      top: 10px;
+      right: 16px;
+      background: #facc15;
+      color: var(--slate-950);
+      border: 3px solid #d31924;
+      border-radius: 999px;
+      padding: 5px 16px;
+      font-size: 15px;
+      font-weight: 900;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+      z-index: 20;
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+    .stage-status-pill.active {
+      display: inline-flex;
+    }
+    .stage-status-val {
+      color: #b91c1c;
+      font-size: 17px;
+    }
+
+    /* SVG Keyframe Animations (String Lights, Smoke Puffs & Chute Drop-Down) */
+    @keyframes bulbBlinkA {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+    @keyframes bulbBlinkB {
+      0%, 100% { opacity: 0.35; }
+      50% { opacity: 1; }
+    }
+    .bulb-a { animation: bulbBlinkA 1.1s infinite ease-in-out; }
+    .bulb-b { animation: bulbBlinkB 1.1s infinite ease-in-out; }
+
+    @keyframes smokeRise1 {
+      0%   { transform: translate(0px, 0px) scale(0.45); opacity: 0.94; }
+      50%  { transform: translate(-12px, -32px) scale(1.0); opacity: 0.68; }
+      100% { transform: translate(-26px, -68px) scale(1.48); opacity: 0; }
+    }
+    @keyframes smokeRise2 {
+      0%   { transform: translate(0px, 0px) scale(0.4); opacity: 0.92; }
+      50%  { transform: translate(10px, -35px) scale(1.05); opacity: 0.65; }
+      100% { transform: translate(20px, -72px) scale(1.52); opacity: 0; }
+    }
+    @keyframes smokeRise3 {
+      0%   { transform: translate(0px, 0px) scale(0.5); opacity: 0.9; }
+      50%  { transform: translate(-4px, -38px) scale(1.1); opacity: 0.62; }
+      100% { transform: translate(-14px, -78px) scale(1.56); opacity: 0; }
+    }
+    .smoke-1 { transform-box: fill-box; transform-origin: center; animation: smokeRise1 2.4s infinite ease-out; }
+    .smoke-2 { transform-box: fill-box; transform-origin: center; animation: smokeRise2 2.4s infinite ease-out 0.8s; }
+    .smoke-3 { transform-box: fill-box; transform-origin: center; animation: smokeRise3 2.4s infinite ease-out 1.6s; }
+    .stage-playing .smoke-1 { animation-duration: 1.3s; }
+    .stage-playing .smoke-2 { animation-duration: 1.3s; animation-delay: 0.43s; }
+    .stage-playing .smoke-3 { animation-duration: 1.3s; animation-delay: 0.86s; }
+
+    /* Smooth Chute-to-Train-Car Drop Animation */
+    @keyframes chuteDropIn {
+      0%   { transform: translateY(-115px) scale(0.95); opacity: 0.2; }
+      72%  { transform: translateY(5px) scale(1.01); opacity: 1; }
+      88%  { transform: translateY(-2px) scale(1); }
+      100% { transform: translateY(0px) scale(1); opacity: 1; }
+    }
+    .chute-drop-anim {
+      animation: chuteDropIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Main Gift Shelf Area */
+    .main-content {
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px 12px 36px;
+    }
+    .shelf-panel {
+      background: #ffffff;
+      border: 2px solid var(--slate-300);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+    }
+    .shelf-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--slate-200);
+    }
+    .shelf-title {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--slate-900);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .shelf-subtitle {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--slate-600);
+      margin-top: 2px;
+    }
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .filter-pill {
+      border: none;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      background: var(--slate-200);
+      color: var(--slate-800);
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .filter-pill:hover {
+      background: #cbd5e1;
+    }
+    .filter-pill.active {
+      background: var(--crimson);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(211, 25, 36, 0.35);
+    }
+
+    /* Gift Grid */
+    .gift-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    /* Golden-Parchment Card Matching Uploaded Sheets */
+    .parchment-card {
+      background-color: var(--gold-card);
+      border: 4px solid var(--gold-border);
+      box-shadow: inset 0 0 0 2px var(--gold-inner), 0 3px 8px rgba(15, 23, 42, 0.14);
+      border-radius: 4px;
+      padding: 4px;
+      height: 168px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      position: relative;
+      cursor: grab;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+    }
+    .parchment-card:hover {
+      transform: translateY(-3px) scale(1.02);
+      border-color: #8c7326;
+      box-shadow: inset 0 0 0 2px #fffdf2, 0 8px 18px rgba(15, 23, 42, 0.22);
+    }
+    .parchment-card:active {
+      cursor: grabbing;
+      transform: scale(0.97);
+    }
+    .parchment-card.span-2 {
+      grid-column: span 2;
+    }
+    .parchment-card.span-4 {
+      grid-column: span 4;
+    }
+    @media (max-width: 780px) {
+      .parchment-card.span-4 {
+        grid-column: span 2;
+      }
+    }
+    @media (max-width: 480px) {
+      .gift-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .parchment-card.span-4 {
+        grid-column: span 2;
+      }
+    }
+
+    .beat-badge {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      background: rgba(15, 23, 42, 0.86);
+      color: #fde68a;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 4px;
+      z-index: 5;
+      letter-spacing: 0.03em;
+    }
+
+    .card-svg-full {
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+    }
+
+    /* Modal: Student Performance Video Recorder */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.82);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal-card {
+      background: #ffffff;
+      border: 4px solid var(--crimson);
+      border-radius: 20px;
+      max-width: 900px;
+      width: 100%;
+      max-height: 94vh;
+      overflow-y: auto;
+      padding: 18px 20px;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid var(--slate-200);
+      padding-bottom: 10px;
+    }
+    .modal-title {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--slate-900);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: var(--slate-200);
+      font-weight: 900;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .recorder-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 16px;
+      align-items: center;
+    }
+    @media (max-width: 720px) {
+      .recorder-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .webcam-preview-box {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      background: var(--slate-900);
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid var(--slate-700);
+    }
+    .webcam-preview-box video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+    }
+    .cam-fallback-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.88);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 14px;
+      font-size: 12px;
+      font-weight: 700;
+      gap: 6px;
+    }
+    .cam-fallback-overlay.hidden {
+      display: none;
+    }
+    .live-rec-pill {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: #dc2626;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 3px 10px;
+      border-radius: 999px;
+      display: none;
+      align-items: center;
+      gap: 6px;
+    }
+    .live-rec-pill.active {
+      display: inline-flex;
+    }
+    .recorder-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .recorder-desc {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--slate-600);
+      line-height: 1.45;
+    }
+    .input-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .text-input, .select-input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1.5px solid var(--slate-300);
+      background: #f8fafc;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--slate-900);
+    }
+    .rec-btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .result-section {
+      border-top: 2px solid var(--slate-200);
+      padding-top: 12px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .result-section.visible {
+      display: flex;
+    }
+    .result-banner {
+      background: #ecfdf5;
+      border: 2px solid #6ee7b7;
+      color: #065f46;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .result-video-wrap {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #020617;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid var(--slate-800);
+    }
+    .result-video-wrap video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .result-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .download-btn {
+      text-decoration: none;
+      background: linear-gradient(180deg, #10b981, #059669);
+      color: #ffffff;
+      border-bottom: 3px solid #065f46;
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Toast Notification Pill -->
+  <div id="toastBanner" class="toast-banner">
+    <div id="toastPill" class="toast-pill">
+      <span>🎄</span><span>Ready to load Santa's Holiday Train!</span>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       TOP AUDIO & PERFORMANCE STUDIO TOOLBAR
+       ======================================================================= -->
+  <header class="top-toolbar">
+    <div class="toolbar-inner">
+      <div class="toolbar-group">
+        <div class="control-box">
+          <span>🎶</span>
+          <select id="trackSelect" aria-label="Select Holiday Backing Track">
+            <option value="jingle">Jingle Bells Groove</option>
+            <option value="housetop">Up on the Housetop Funk</option>
+            <option value="deck">Deck the Halls Swing</option>
+            <option value="march">Toy Workshop March</option>
+            <option value="wish">We Wish You a Merry Beat</option>
+            <option value="none">Metronome &amp; Drums Only</option>
+          </select>
+        </div>
+
+        <div class="control-box">
+          <label for="tempoSlider" class="tempo-label">Tempo</label>
+          <input id="tempoSlider" class="tempo-slider" type="range" min="60" max="144" value="96" />
+          <span id="tempoReadout" class="tempo-readout">96 BPM</span>
+        </div>
+      </div>
+
+      <div class="toolbar-group">
+        <button id="playStopBtn" class="btn btn-play" type="button" onclick="togglePlayback()">
+          <span id="playBtnIcon">▶</span>
+          <span id="playBtnText">Play (4x Repeat)</span>
+        </button>
+
+        <button class="btn btn-amber" type="button" onclick="hearRhythmOnly()">
+          🥁 Hear Rhythm
+        </button>
+
+        <button class="btn btn-slate" type="button" onclick="fillRandomRhythm()">
+          🎲 Random 4-Beat Fill
+        </button>
+
+        <button class="btn btn-slate" type="button" onclick="clearAllSlots()">
+          🗑️ Clear Train
+        </button>
+
+        <button id="openRecBtn" class="btn btn-record" type="button" onclick="openRecorderModal()">
+          <span id="recDot" class="rec-dot"></span>
+          <span id="recordBtnText">Record Performance Video</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =======================================================================
+       1. UNIFIED 1280x550 SVG STAGE
+       ======================================================================= -->
+  <section class="stage-wrapper">
+    <div class="stage-container">
+      <!-- Live Count-Off & Repeat Indicator Pill -->
+      <div id="stageStatusPill" class="stage-status-pill">
+        <span id="stageStatusLabel">Count-Off:</span>
+        <span id="stageStatusVal" class="stage-status-val">1</span>
+      </div>
+
+      <svg id="unifiedStageSvg" viewBox="0 0 1280 550" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Santa's Holiday Shipping Rhythm Stage">
+        <!-- Workshop Backdrop Wall (#eef0f3) -->
+        <rect x="0" y="0" width="1280" height="460" fill="#eef0f3" />
+
+        <!-- Railroad Track & Ballast Bed (y=457..550) -->
+        <rect x="0" y="457" width="1280" height="6" fill="#9ca3af" stroke="#475569" stroke-width="1" />
+        <rect x="0" y="463" width="1280" height="40" fill="#4a3b35" />
+        <g id="svgTrackBallast"></g>
+        <rect x="0" y="503" width="1280" height="47" fill="#dcd7c9" />
+
+        <!-- TOP TIER (y=0..136): Four Riveted Factory Chutes Centered Over Cars 1-4 (x=215, 435, 655, 875) -->
+        <g id="svgChutesLayer"></g>
+
+        <!-- COMPACT CURVED CRIMSON TITLE BANNER (y=4..66) CLEANLY ABOVE BEAT 1-4 LABELS (y=93..114) -->
+        <g id="svgTitleBanner">
+          <path d="M 318 4 H 772 V 48 Q 772 66 754 66 H 336 Q 318 66 318 48 Z" fill="#d31924" stroke="#9b111a" stroke-width="2.4" />
+          <text x="545" y="41" text-anchor="middle" fill="#ffffff" font-family="'Trebuchet MS', 'Segoe UI', sans-serif" font-weight="900" font-size="25" letter-spacing="1.2">
+            SANTA'S HOLIDAY SHIPPING
+          </text>
+
+          <!-- Top-Left Holly Leaves & Berries -->
+          <g transform="translate(321, 13)">
+            <path d="M0 0 C-9 -11 -20 -12 -27 -7 C-22 -2 -23 4 -29 9 C-21 11 -16 15 -17 21 C-9 17 -3 12 0 3 Z" fill="#16a34a" stroke="#14532d" stroke-width="1.4" />
+            <path d="M0 0 C-6 -12 -3 -21 3 -26 C5 -18 11 -17 18 -20 C15 -12 19 -6 23 -2 C14 -1 8 1 0 3 Z" fill="#22c55e" stroke="#14532d" stroke-width="1.4" />
+            <circle cx="-1" cy="-2" r="4.5" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.1" />
+            <circle cx="-5.5" cy="4.5" r="4.2" fill="#ef4444" stroke="#7f1d1d" stroke-width="1.1" />
+            <circle cx="4.5" cy="4" r="4.2" fill="#b91c1c" stroke="#7f1d1d" stroke-width="1.1" />
+          </g>
+
+          <!-- Top-Right Holly Leaves & Berries -->
+          <g transform="translate(769, 13)">
+            <path d="M0 0 C9 -11 20 -12 27 -7 C22 -2 23 4 29 9 C21 11 16 15 17 21 C9 17 3 12 0 3 Z" fill="#16a34a" stroke="#14532d" stroke-width="1.4" />
+            <path d="M0 0 C6 -12 3 -21 -3 -26 C-5 -18 -11 -17 -18 -20 C-15 -12 -19 -6 -23 -2 C-14 -1 -8 1 0 3 Z" fill="#22c55e" stroke="#14532d" stroke-width="1.4" />
+            <circle cx="1" cy="-2" r="4.5" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.1" />
+            <circle cx="-4.5" cy="4.2" r="4.2" fill="#ef4444" stroke="#7f1d1d" stroke-width="1.1" />
+            <circle cx="5.5" cy="4.5" r="4.2" fill="#b91c1c" stroke="#7f1d1d" stroke-width="1.1" />
+          </g>
+
+          <!-- Wire & 16 Glowing Multicolor Holiday String Lights along Banner Bottom -->
+          <line x1="330" y1="54" x2="760" y2="54" stroke="#1e293b" stroke-width="1.6" />
+          <g id="svgStringLights"></g>
+        </g>
+
+        <!-- LIGHT-GRAY CARGO & DIRECTIONS ZONE (#cfd2d6, x=110..982, y=136..286) -->
+        <rect x="110" y="136" width="872" height="150" fill="#cfd2d6" stroke="#b8bcc2" stroke-width="2" />
+
+        <!-- Right Bold Musical Repeat Sign (x=996..1026, y=136..286) -->
+        <g id="svgRepeatSign">
+          <circle cx="996" cy="193" r="5.2" fill="#0f172a" />
+          <circle cx="996" cy="235" r="5.2" fill="#0f172a" />
+          <rect x="1007" y="136" width="4" height="150" fill="#0f172a" />
+          <rect x="1016" y="136" width="10" height="150" fill="#0f172a" />
+        </g>
+
+        <!-- LEFT SIDE (x=0..112): DECORATED GREEN PINE CHRISTMAS TREE -->
+        <g id="svgChristmasTree">
+          <rect x="46" y="420" width="16" height="37" fill="#78350f" />
+          <polygon points="54,232 18,296 90,296" fill="#15803d" />
+          <polygon points="54,272 10,346 98,346" fill="#16a34a" />
+          <polygon points="54,318 3,396 105,396" fill="#15803d" />
+          <polygon points="54,362 -2,438 110,438" fill="#16a34a" />
+          <!-- Golden Star Topper -->
+          <polygon points="54,212 58,223 70,224 61,231 64,242 54,236 44,242 47,231 38,224 50,223" fill="#facc15" stroke="#b45309" stroke-width="1.2" />
+          <!-- Colorful Garland -->
+          <path d="M20 294 Q54 306 88 294" fill="none" stroke="#facc15" stroke-width="2.5" />
+          <path d="M12 342 Q54 356 96 342" fill="none" stroke="#ef4444" stroke-width="2.5" />
+          <path d="M5 392 Q54 408 103 392" fill="none" stroke="#38bdf8" stroke-width="2.5" />
+          <!-- Twinkling Ornaments & Lights -->
+          <circle cx="42" cy="282" r="4.5" fill="#ef4444" class="bulb-a" />
+          <circle cx="68" cy="286" r="4.5" fill="#facc15" class="bulb-b" />
+          <circle cx="32" cy="330" r="5" fill="#facc15" class="bulb-b" />
+          <circle cx="76" cy="334" r="5" fill="#ef4444" class="bulb-a" />
+          <circle cx="22" cy="380" r="5" fill="#ef4444" class="bulb-a" />
+          <circle cx="54" cy="378" r="5" fill="#38bdf8" class="bulb-b" />
+          <circle cx="84" cy="382" r="5" fill="#ef4444" class="bulb-a" />
+          <circle cx="20" cy="424" r="5.5" fill="#facc15" class="bulb-b" />
+          <circle cx="88" cy="422" r="5.5" fill="#ef4444" class="bulb-a" />
+        </g>
+
+        <!-- STACKED LINE-FREE 4/4 METER SIGNATURE POSITIONED DIRECTLY IN FRONT OF THE TREE -->
+        <g id="svgTimeSignature" pointer-events="none">
+          <text x="54" y="308" text-anchor="middle" fill="#ffffff" stroke="#0f172a" stroke-width="4.5" paint-order="stroke" font-family="Georgia, 'Times New Roman', serif" font-weight="900" font-style="italic" font-size="52">4</text>
+          <text x="54" y="360" text-anchor="middle" fill="#ffffff" stroke="#0f172a" stroke-width="4.5" paint-order="stroke" font-family="Georgia, 'Times New Roman', serif" font-weight="900" font-style="italic" font-size="52">4</text>
+        </g>
+
+        <!-- Cheerful Elf at Bottom-Left Operating Track Switch Lever -->
+        <g id="svgSwitchElf" transform="translate(48, 388)">
+          <path d="M10 18 Q24 0 40 18 Z" fill="#d31924" stroke="#7f1d1d" stroke-width="1.3" />
+          <rect x="9" y="15" width="30" height="4.5" rx="2" fill="#16a34a" />
+          <circle cx="42" cy="14" r="3.8" fill="#ffffff" />
+          <circle cx="24" cy="28" r="12" fill="#fed7aa" stroke="#9a3412" stroke-width="1" />
+          <circle cx="20" cy="26" r="1.7" fill="#0f172a" />
+          <circle cx="28" cy="26" r="1.7" fill="#0f172a" />
+          <circle cx="17" cy="29.5" r="2.2" fill="#f43f5e" opacity="0.55" />
+          <circle cx="31" cy="29.5" r="2.2" fill="#f43f5e" opacity="0.55" />
+          <path d="M19 32 Q24 37 29 32" stroke="#991b1b" stroke-width="1.8" fill="none" stroke-linecap="round" />
+          <polygon points="13,40 35,40 40,64 8,64" fill="#16a34a" stroke="#14532d" stroke-width="1.3" />
+          <rect x="11" y="50" width="26" height="4.5" fill="#0f172a" />
+          <rect x="21" y="49" width="6" height="6.5" fill="none" stroke="#facc15" stroke-width="1.6" />
+          <rect x="16" y="64" width="5" height="20" fill="#ffffff" />
+          <line x1="16" y1="68" x2="21" y2="68" stroke="#d31924" stroke-width="2.5" />
+          <line x1="16" y1="74" x2="21" y2="74" stroke="#d31924" stroke-width="2.5" />
+          <line x1="16" y1="80" x2="21" y2="80" stroke="#d31924" stroke-width="2.5" />
+          <rect x="27" y="64" width="5" height="20" fill="#ffffff" />
+          <line x1="27" y1="68" x2="32" y2="68" stroke="#d31924" stroke-width="2.5" />
+          <line x1="27" y1="74" x2="32" y2="74" stroke="#d31924" stroke-width="2.5" />
+          <line x1="27" y1="80" x2="32" y2="80" stroke="#d31924" stroke-width="2.5" />
+          <ellipse cx="17" cy="86" rx="6.5" ry="3.5" fill="#0f172a" />
+          <ellipse cx="30" cy="86" rx="6.5" ry="3.5" fill="#0f172a" />
+          <line x1="38" y1="48" x2="58" y2="82" stroke="#475569" stroke-width="3.5" stroke-linecap="round" />
+          <circle cx="38" cy="48" r="3.2" fill="#0f172a" />
+          <path d="M46 86 A12 12 0 0 1 68 86 Z" fill="#64748b" />
+          <rect x="40" y="86" width="34" height="4" fill="#334155" />
+        </g>
+
+        <!-- FOUR CRIMSON-RED OPEN-TOP BOXCARS (x=115, 335, 555, 775, w=200, y=348..440) -->
+        <g id="svgBoxcarsLayer"></g>
+
+        <!-- DYNAMIC CARGO LAYER (RENDERED ON TOP OF TRAIN CARS AT y=210..358 SO BOXES SIT RIGHT ON THE CARS!) -->
+        <g id="svgCargoLayer"></g>
+
+        <!-- RIGHT SIDE (x=975..1278): COUPLED RED-AND-GOLD COAL TENDER + LEFT-FACING SANTA LOCOMOTIVE -->
+        <g id="svgSantaLocomotive" transform="translate(0, -6)">
+          <!-- Coupler Bar Linking Boxcar 4 (ends at x=975) to Coal Tender (x=988) -->
+          <rect x="975" y="440" width="13" height="7" rx="2" fill="#374151" stroke="#0f172a" stroke-width="1.3" />
+
+          <!-- Coupled Coal Tender (x=988..1048, y=384..446) -->
+          <g>
+            <path d="M993 384 Q1018 364 1043 384 Z" fill="#1e293b" stroke="#0f172a" stroke-width="1.5" />
+            <rect x="988" y="384" width="60" height="60" rx="2" fill="#d31924" stroke="#7f1d1d" stroke-width="2.2" />
+            <rect x="994" y="390" width="48" height="48" fill="none" stroke="#e5b53a" stroke-width="2" />
+            <rect x="986" y="444" width="64" height="8" rx="2" fill="#374151" stroke="#0f172a" stroke-width="1.5" />
+            <circle cx="1004" cy="451" r="12" fill="#ffffff" stroke="#1e293b" stroke-width="2.8" />
+            <circle cx="1004" cy="451" r="7.5" fill="#d31924" />
+            <circle cx="1032" cy="451" r="12" fill="#ffffff" stroke="#1e293b" stroke-width="2.8" />
+            <circle cx="1032" cy="451" r="7.5" fill="#d31924" />
+          </g>
+
+          <!-- Coupler Bar Linking Coal Tender (x=1048) to Locomotive Cab (x=1058) -->
+          <rect x="1048" y="440" width="10" height="7" rx="1.5" fill="#374151" stroke="#0f172a" stroke-width="1.3" />
+
+          <!-- Animated Rising Steam/Smoke Puffs Above Smokestack (x=1225, y=300) -->
+          <g class="smoke-1">
+            <circle cx="1225" cy="296" r="13" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+            <circle cx="1214" cy="290" r="9.5" fill="#f1f5f9" />
+            <circle cx="1235" cy="292" r="9" fill="#e2e8f0" />
+          </g>
+          <g class="smoke-2">
+            <circle cx="1225" cy="296" r="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+            <circle cx="1236" cy="289" r="10" fill="#f8fafc" />
+            <circle cx="1216" cy="293" r="8.5" fill="#e2e8f0" />
+          </g>
+          <g class="smoke-3">
+            <circle cx="1225" cy="296" r="12.5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+            <circle cx="1221" cy="286" r="9" fill="#f1f5f9" />
+          </g>
+
+          <!-- Red-and-Gold Locomotive Cab (x=1058..1168, y=284..442) -->
+          <rect x="1058" y="284" width="110" height="158" rx="3" fill="#d31924" stroke="#7f1d1d" stroke-width="2.4" />
+          <rect x="1051" y="272" width="124" height="13" rx="4" fill="#ef4444" stroke="#7f1d1d" stroke-width="2" />
+          <rect x="1056" y="285" width="114" height="5" fill="#e5b53a" />
+          <rect x="1058" y="434" width="110" height="5" fill="#e5b53a" />
+
+          <!-- Open Cab Window with Jolly Waving Santa Claus -->
+          <rect x="1073" y="300" width="80" height="74" rx="4" fill="#7f1d1d" stroke="#e5b53a" stroke-width="2.4" />
+          <g transform="translate(1074, 303)">
+            <path d="M16 45 L4 28" stroke="#d31924" stroke-width="9" stroke-linecap="round" />
+            <circle cx="4" cy="27" r="5" fill="#ffffff" />
+            <path d="M62 45 L74 28" stroke="#d31924" stroke-width="9" stroke-linecap="round" />
+            <circle cx="74" cy="27" r="5" fill="#ffffff" />
+            <rect x="17" y="38" width="44" height="31" rx="6" fill="#d31924" />
+            <rect x="17" y="54" width="44" height="6.5" fill="#0f172a" />
+            <rect x="33" y="52" width="12" height="10" rx="1.5" fill="none" stroke="#e5b53a" stroke-width="2" />
+            <circle cx="39" cy="25" r="15" fill="#fed7aa" />
+            <path d="M22 26 Q22 50 39 53 Q56 50 56 26 Q39 33 22 26 Z" fill="#ffffff" />
+            <circle cx="33" cy="21" r="2" fill="#0f172a" />
+            <circle cx="45" cy="21" r="2" fill="#0f172a" />
+            <circle cx="28" cy="25" r="2.4" fill="#f43f5e" opacity="0.55" />
+            <circle cx="50" cy="25" r="2.4" fill="#f43f5e" opacity="0.55" />
+            <path d="M33 29 Q39 35 45 29" stroke="#dc2626" stroke-width="2" fill="none" stroke-linecap="round" />
+            <path d="M23 15 Q39 -2 55 15 Z" fill="#d31924" />
+            <rect x="21" y="12" width="36" height="5.5" rx="3" fill="#ffffff" />
+            <circle cx="58" cy="11" r="4.2" fill="#ffffff" />
+          </g>
+
+          <!-- Red Boiler Barrel (x=1168..1252, y=344..442) -->
+          <rect x="1168" y="344" width="84" height="98" rx="4" fill="#d31924" stroke="#7f1d1d" stroke-width="2.4" />
+          <rect x="1186" y="344" width="5" height="98" fill="#e5b53a" />
+          <rect x="1214" y="344" width="5" height="98" fill="#e5b53a" />
+          <rect x="1168" y="390" width="84" height="5" fill="#e5b53a" />
+
+          <!-- Brass Bell on Boiler -->
+          <path d="M1176 344 C1176 325 1198 325 1198 344 Z" fill="#e5b53a" stroke="#854d0e" stroke-width="1.8" />
+          <circle cx="1187" cy="323" r="3.6" fill="#facc15" />
+
+          <!-- Black Smokestack at x=1225, y=308..348 -->
+          <polygon points="1213,308 1237,308 1233,348 1217,348" fill="#1e293b" stroke="#0f172a" stroke-width="2" />
+          <rect x="1209" y="301" width="32" height="7.5" rx="2.5" fill="#d31924" stroke="#7f1d1d" stroke-width="1.8" />
+          <rect x="1211" y="308.5" width="28" height="3" fill="#e5b53a" />
+
+          <!-- Front Nose & Headlamp -->
+          <path d="M1252 348 C1265 348 1267 440 1252 440 Z" fill="#d31924" stroke="#7f1d1d" stroke-width="2.2" />
+          <rect x="1259" y="370" width="11" height="22" rx="3" fill="#facc15" stroke="#854d0e" stroke-width="1.6" />
+
+          <!-- Dark Chassis & Red Cowcatcher -->
+          <rect x="1055" y="442" width="199" height="11" rx="2.5" fill="#1e293b" stroke="#0f172a" stroke-width="2" />
+          <polygon points="1252,442 1278,465 1252,465" fill="#d31924" stroke="#7f1d1d" stroke-width="2" />
+
+          <!-- 4 Red-and-White Spoked Locomotive Wheels Resting on Steel Rail -->
+          <g>
+            <circle cx="1088" cy="450" r="15" fill="#ffffff" stroke="#1e293b" stroke-width="3.2" />
+            <circle cx="1088" cy="450" r="9.8" fill="#d31924" />
+            <circle cx="1088" cy="450" r="3.4" fill="#ffffff" />
+
+            <circle cx="1138" cy="450" r="15" fill="#ffffff" stroke="#1e293b" stroke-width="3.2" />
+            <circle cx="1138" cy="450" r="9.8" fill="#d31924" />
+            <circle cx="1138" cy="450" r="3.4" fill="#ffffff" />
+
+            <circle cx="1186" cy="452" r="13" fill="#ffffff" stroke="#1e293b" stroke-width="3" />
+            <circle cx="1186" cy="452" r="8.2" fill="#d31924" />
+            <circle cx="1186" cy="452" r="3" fill="#ffffff" />
+
+            <circle cx="1226" cy="452" r="13" fill="#ffffff" stroke="#1e293b" stroke-width="3" />
+            <circle cx="1226" cy="452" r="8.2" fill="#d31924" />
+            <circle cx="1226" cy="452" r="3" fill="#ffffff" />
+          </g>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       2. GOLDEN-PARCHMENT GIFT & RHYTHM BOX MENU (ALL 53 CARDS)
+       ======================================================================= -->
+  <main class="main-content">
+    <section class="shelf-panel">
+      <div class="shelf-header">
+        <div>
+          <h1 class="shelf-title">
+            <span>🎁</span>
+            <span>Santa's Gift &amp; Rhythm Boxes — Drag or Tap to Load the Train!</span>
+          </h1>
+          <p class="shelf-subtitle">
+            Drop or tap any 1-, 2-, or 4-beat box to send it through the chute right onto the top of the train cars!
+          </p>
+        </div>
+
+        <div class="filter-bar">
+          <button type="button" class="filter-pill active" id="filter-all" onclick="setGiftFilter('all')">All Boxes (53)</button>
+          <button type="button" class="filter-pill" id="filter-oneBeat" onclick="setGiftFilter('oneBeat')">1-Beat Boxes (36)</button>
+          <button type="button" class="filter-pill" id="filter-twoBeat" onclick="setGiftFilter('twoBeat')">2-Beat Boxes (14)</button>
+          <button type="button" class="filter-pill" id="filter-fourBeat" onclick="setGiftFilter('fourBeat')">4-Beat Boxes (3)</button>
+          <button type="button" class="btn btn-amber" onclick="fillRandomRhythm()">🎲 Random 4-Beat Fill</button>
+          <button type="button" class="btn btn-slate" onclick="clearAllSlots()">🗑️ Clear Train</button>
+        </div>
+      </div>
+
+      <div id="giftGrid" class="gift-grid"></div>
+    </section>
+  </main>
+
+  <!-- =======================================================================
+       3. STUDENT PERFORMANCE VIDEO RECORDER MODAL (1280x720 16:9)
+       ======================================================================= -->
+  <div id="recorderModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title">
+          <span>🎥</span>
+          <span>Record Performance Video for Teacher (1280×720 16:9)</span>
+        </h2>
+        <button type="button" class="modal-close" onclick="closeRecorderModal()" aria-label="Close Recorder">✕</button>
+      </div>
+
+      <div class="recorder-grid">
+        <div class="webcam-preview-box">
+          <video id="setupCameraVideo" autoplay muted playsinline></video>
+          <div id="camFallbackOverlay" class="cam-fallback-overlay">
+            <span style="font-size: 26px;">📷</span>
+            <p id="camStatusText">Checking camera &amp; microphone... (Works even without a camera!)</p>
+          </div>
+          <div id="liveRecPill" class="live-rec-pill">
+            <span class="rec-dot pulse"></span>
+            <span id="recTimerLabel">REC 00:00</span>
+          </div>
+        </div>
+
+        <div class="recorder-controls">
+          <p class="recorder-desc">
+            Records a crisp <strong>1280×720 (16:9)</strong> performance video combining your loaded <strong>Santa's Holiday Shipping</strong> rhythm train with live beat highlights, your webcam video window, live count-off &amp; 4-measure repeat badge, and mixed backing music + microphone audio!
+          </p>
+
+          <div class="input-row">
+            <input id="studentNameInput" class="text-input" type="text" placeholder="Student Name (Optional)" />
+            <select id="recordAutoMode" class="select-input">
+              <option value="countAndPlay">Auto 4-Beat Count-Off + 4x Repeat</option>
+              <option value="free">Manual Start / Stop</option>
+            </select>
+          </div>
+
+          <div class="rec-btn-row">
+            <button type="button" class="btn btn-slate" onclick="initCameraStream()">📷 Retry Camera / Mic</button>
+            <button id="mainStartRecBtn" type="button" class="btn btn-record" style="flex: 1; justify-content: center;" onclick="togglePerformanceRecording()">
+              🔴 Start Recording (4-Beat Count + 4x Play)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="resultSection" class="result-section">
+        <div class="result-banner">
+          🎉 Recording complete! Preview your performance below and click <strong>Download Performance Video</strong> to share it with your teacher.
+        </div>
+        <div class="result-video-wrap">
+          <video id="recordedResultVideo" controls playsinline preload="metadata"></video>
+        </div>
+        <div class="result-actions">
+          <button type="button" class="btn btn-slate" onclick="resetRecordedResult()">🔄 Record Another Take</button>
+          <a id="downloadVideoLink" class="download-btn" download="santas-holiday-rhythm-performance.webm">
+            ⬇️ Download Performance Video
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Offscreen 1280x720 (16:9) Video Compositor Canvas -->
+  <canvas id="recordingCanvas" width="1280" height="720" style="display: none;"></canvas>
+
+  <script>
+    // =========================================================================
+    // 1. COMPLETE 53-CARD CATALOG (36 EXISTING + ALL 17 NEWLY UPLOADED BOXES)
+    // =========================================================================
+    const GIFT_ITEMS = [
+      // --- SHEET 1 (15 1-BEAT CARDS) ---
+      { id: 'coat', label: 'COAT', group: 'oneBeat', beats: 1, pattern: 'q', artId: 'coat', syllables: ['COAT'] },
+      { id: 'dog', label: 'DOG', group: 'oneBeat', beats: 1, pattern: 'q', artId: 'dog', syllables: ['DOG'] },
+      { id: 'play-doh', label: 'PLAY-DOH', group: 'oneBeat', beats: 1, pattern: 'ee', artId: 'play-doh', syllables: ['PLAY-', 'DOH'] },
+      { id: 'bike', label: 'BIKE', group: 'oneBeat', beats: 1, pattern: 'q', artId: 'bike', syllables: ['BIKE'] },
+      { id: 'doll-house', label: 'DOLL-HOUSE', group: 'oneBeat', beats: 1, pattern: 'ee', artId: 'doll-house', syllables: ['DOLL-', 'HOUSE'] },
+      { id: 'shirt', label: 'SHIRT', group: 'oneBeat', beats: 1, pattern: 'q', artId: 'shirt', syllables: ['SHIRT'] },
+      { id: 'hat', label: 'HAT', group: 'oneBeat', beats: 1, pattern: 'q', artId: 'hat', syllables: ['HAT'] },
+      { id: 'kit-ten', label: 'KIT-TEN', group: 'oneBeat', beats: 1, pattern: 'ee', artId: 'kit-ten', syllables: ['KIT-', 'TEN'] },
+      { id: 'drum', label: 'DRUM', group: 'oneBeat', beats: 1, pattern: 'q', artId: 'drum', syllables: ['DRUM'] },
+      { id: 'doll', label: 'DOLL', group: 'oneBeat', beats: 1, pattern: 'q', artId: 'doll', syllables: ['DOLL'] },
+      { id: 'bar-bie', label: 'BAR-BIE', group: 'oneBeat', beats: 1, pattern: 'ee', artId: 'bar-bie', syllables: ['BAR-', 'BIE'] },
+      { id: 'ro-bot-1', label: 'RO - BOT', group: 'oneBeat', beats: 1, pattern: 'ee', artId: 'robot', syllables: ['RO -', 'BOT'] },
+      { id: 'roc-ket', label: 'ROC-KET', group: 'oneBeat', beats: 1, pattern: 'ee', artId: 'roc-ket', syllables: ['ROC-', 'KET'] },
+      { id: 'cra-yons', label: 'CRA-YONS', group: 'oneBeat', beats: 1, pattern: 'ee', artId: 'cra-yons', syllables: ['CRA-', 'YONS'] },
+      { id: 'games', label: 'GAMES', group: 'oneBeat', beats: 1, pattern: 'q', artId: 'games', syllables: ['GAMES'] },
+
+      // --- SHEET 2 (14 UNIQUE 1-BEAT CARDS) ---
+      { id: 'shoes', label: 'SHOES', group: 'oneBeat', beats: 1, pattern: 'q', artId: 'shoes', syllables: ['SHOES'] },
+      { id: 'ball', label: 'BALL', group: 'oneBeat', beats: 1, pattern: 'q', artId: 'ball', syllables: ['BALL'] },
+      { id: 'air-plane', label: 'AIR-PLANE', group: 'oneBeat', beats: 1, pattern: 'ee', artId: 'air-plane', syllables: ['AIR-', 'PLANE'] },
+      { id: 'i-pad-1', label: 'i -PAD', group: 'oneBeat', beats: 1, pattern: 'ee', artId: 'ipad-blue', syllables: ['i -', 'PAD'] },
+      { id: 'smart-watch', label: 'SMART WATCH', group: 'oneBeat', beats: 1, pattern: 'ee', artId: 'smart-watch', syllables: ['SMART', 'WATCH'] },
+      { id: 'skis', label: 'SKIS', group: 'oneBeat', beats: 1, pattern: 'q', artId: 'skis', syllables: ['SKIS'] },
+      { id: 'ice-skates', label: 'ICE SKATES', group: 'oneBeat', beats: 1, pattern: 'ee', artId: 'ice-skates', syllables: ['ICE', 'SKATES'] },
+      { id: 'gui-tar', label: 'GUI-TAR', group: 'oneBeat', beats: 1, pattern: 'ee', artId: 'gui-tar', syllables: ['GUI-', 'TAR'] },
+      { id: 'gift-cards', label: 'GIFT CARDS', group: 'oneBeat', beats: 1, pattern: 'ee', artId: 'gift-cards', syllables: ['GIFT', 'CARDS'] },
+      { id: 'skirt', label: 'SKIRT', group: 'oneBeat', beats: 1, pattern: 'q', artId: 'skirt', syllables: ['SKIRT'] },
+      { id: 'jeans', label: 'JEANS', group: 'oneBeat', beats: 1, pattern: 'q', artId: 'jeans', syllables: ['JEANS'] },
+      { id: 'jac-ket', label: 'JAC-KET', group: 'oneBeat', beats: 1, pattern: 'ee', artId: 'jac-ket', syllables: ['JAC-', 'KET'] },
+      { id: 'skate-board', label: 'SKATE-BOARD', group: 'oneBeat', beats: 1, pattern: 'ee', artId: 'skate-board', syllables: ['SKATE-', 'BOARD'] },
+      { id: 'puz-zle', label: 'PUZ-ZLE', group: 'oneBeat', beats: 1, pattern: 'ee', artId: 'puz-zle', syllables: ['PUZ-', 'ZLE'] },
+
+      // --- SOURCE 7 & 9 NEW 1-BEAT BOXES (7 NEW CARDS => 36 TOTAL 1-BEAT BOXES) ---
+      { id: 'quarter-rest', label: 'QUARTER REST', group: 'oneBeat', beats: 1, pattern: 'rest', artId: 'quarter-rest', syllables: [''] },
+      { id: 'car', label: 'CAR', group: 'oneBeat', beats: 1, pattern: 'q', artId: 'car', syllables: ['CAR'] },
+      { id: 'cook-ies', label: 'COOK-IES', group: 'oneBeat', beats: 1, pattern: 'ee', artId: 'cook-ies', syllables: ['COOK-', 'IES'] },
+      { id: 'books-1', label: 'BOOKS', group: 'oneBeat', beats: 1, pattern: 'q', artId: 'books', syllables: ['BOOKS'] },
+      { id: 'le-gos', label: 'LE-GOS', group: 'oneBeat', beats: 1, pattern: 'ee', artId: 'le-gos', syllables: ['LE-', 'GOS'] },
+      { id: 'clothes-1', label: 'CLOTHES', group: 'oneBeat', beats: 1, pattern: 'q', artId: 'clothes-1', syllables: ['CLOTHES'] },
+      { id: 'train-1', label: 'TRAIN', group: 'oneBeat', beats: 1, pattern: 'q', artId: 'train-1', syllables: ['TRAIN'] },
+      { id: 'can-dy', label: 'CAN-DY', group: 'oneBeat', beats: 1, pattern: 'ee', artId: 'can-dy', syllables: ['CAN-', 'DY'] },
+
+      // --- SHEET 3 EXISTING 2-BEAT CARDS (7 CARDS) ---
+      { id: 'fid-get-toy', label: 'FID-GET TOY', group: 'twoBeat', beats: 2, pattern: 'ee-q', artId: 'fid-get-toy', syllables: ['FID-', 'GET', 'TOY'] },
+      { id: 'com-pu-ter', label: 'COM - PU - TER', group: 'twoBeat', beats: 2, pattern: 'q-ee', artId: 'com-pu-ter', syllables: ['COM', 'PU -', 'TER'] },
+      { id: 'in-stru-ments', label: 'IN-STRU - MENTS', group: 'twoBeat', beats: 2, pattern: 'ee-q', artId: 'in-stru-ments', syllables: ['IN-', 'STRU', 'MENTS'] },
+      { id: 'bi-cy-cle', label: 'BI - CY - CLE', group: 'twoBeat', beats: 2, pattern: 'ee-q', artId: 'bi-cy-cle', syllables: ['BI -', 'CY', 'CLE'] },
+      { id: 'ro-bot-2', label: 'RO - BOT', group: 'twoBeat', beats: 2, pattern: 'q-q', artId: 'robot', syllables: ['RO', 'BOT'] },
+      { id: 'scoo-ter', label: 'SCOO - TER', group: 'twoBeat', beats: 2, pattern: 'q-q', artId: 'scoo-ter', syllables: ['SCOO', 'TER'] },
+      { id: 'i-pad-2', label: 'i - PAD', group: 'twoBeat', beats: 2, pattern: 'q-q', artId: 'ipad-dark', syllables: ['i', 'PAD'] },
+
+      // --- SOURCE 7, 8 & 9 NEW 2-BEAT CARDS (6 NEW CARDS => 13? Wait: 7 + 6 = 13 or 14) ---
+      { id: 'squish-mal-low', label: 'SQUISH MAL-LOW', group: 'twoBeat', beats: 2, pattern: 'q-ee', artId: 'squish-mal-low', syllables: ['SQUISH', 'MAL-', 'LOW'] },
+      { id: 'books-2', label: 'BOOKS___', group: 'twoBeat', beats: 2, pattern: 'h', artId: 'books', syllables: ['BOOKS___________'] },
+      { id: 'train-2', label: 'TRAIN___', group: 'twoBeat', beats: 2, pattern: 'h', artId: 'train-2', syllables: ['TRAIN___________'] },
+      { id: 'clothes-2', label: 'CLOTHES___', group: 'twoBeat', beats: 2, pattern: 'h', artId: 'clothes-2', syllables: ['CLOTHES_________'] },
+      { id: 'toy-sol-diers', label: 'TOY SOL-DIERS', group: 'twoBeat', beats: 2, pattern: 'q-ee', artId: 'toy-sol-diers', syllables: ['TOY', 'SOL-', 'DIERS'] },
+      { id: 'ac-tion-fi-gures', label: 'AC-TION FI-GURES', group: 'twoBeat', beats: 2, pattern: 'ee-ee', artId: 'ac-tion-fi-gures', syllables: ['AC-', 'TION', 'FI-', 'GURES'] },
+
+      // --- SOURCE 8 & 9 NEW 4-BEAT CARDS (3 CARDS) ---
+      { id: 'vid-e-o-games-half', label: 'VID-E-O GAMES___', group: 'fourBeat', beats: 4, pattern: 'ee-q-h', artId: 'vid-e-o-games', syllables: ['VID -', 'E', 'O', 'GAMES________'] },
+      { id: 'pok-e-mon-cards', label: 'POK-É-MON CARDS___', group: 'fourBeat', beats: 4, pattern: 'ee-q-h', artId: 'pok-e-mon-cards', syllables: ['POK-', 'É -', 'MON', 'CARDS________'] },
+      { id: 'vid-e-o-games-rest', label: 'VID-E-O GAMES (REST)', group: 'fourBeat', beats: 4, pattern: 'ee-q-q-r', artId: 'vid-e-o-games', syllables: ['VID -', 'E', 'O', 'GAMES'] }
+    ];
+
+    // =========================================================================
+    // 2. LOCKED STAGE GEOMETRY (EXACT FIT TO CHUTES & RED TRAIN CARS)
+    // =========================================================================
+    // Beat 1 chute & Car 1: center=215 (x=115..315, w=200)
+    // Beat 2 chute & Car 2: center=435 (x=335..535, w=200)
+    // Beat 3 chute & Car 3: center=655 (x=555..755, w=200)
+    // Beat 4 chute & Car 4: center=875 (x=775..975, w=200)
+    // Multi-car widths:
+    //   1 beat = 200px
+    //   2 beats = 200 + 20 + 200 = 420px
+    //   3 beats = 200 + 20 + 200 + 20 + 200 = 640px
+    //   4 beats = 975 - 115 = 860px
+    const STAGE_SLOTS = [
+      { center: 215, x: 115, w: 200 },
+      { center: 435, x: 335, w: 200 },
+      { center: 655, x: 555, w: 200 },
+      { center: 875, x: 775, w: 200 }
+    ];
+
+    function getSpanWidth(beats) {
+      if (beats === 2) return 420;
+      if (beats === 3) return 640;
+      if (beats === 4) return 860;
+      return 200;
+    }
+
+    const state = {
+      slots: [null, null, null, null],
+      selectedSlot: 0,
+      lastAnimatedSlot: -1,
+      filter: 'all',
+      tempo: 96,
+      track: 'jingle',
+      repeatTotal: 4,
+      currentRepeat: 0,
+      isPlaying: false,
+      isCountingOff: false,
+      rhythmOnly: false,
+      currentBeat: -1,
+      countOffBeat: -1,
+      draggedGiftId: null,
+      audioCtx: null,
+      masterGain: null,
+      schedulerTimer: null,
+      pendingTimers: [],
+      nextNoteTime: 0,
+      stepIndex: 0,
+      cameraStream: null,
+      mediaRecorder: null,
+      recordedChunks: [],
+      recordedBlobUrl: null,
+      recordedExt: 'webm',
+      isRecording: false,
+      recStartTime: 0,
+      recTimerInterval: null,
+      compositorInterval: null
+    };
+
+    const rasterCardCache = {};
+
+    // =========================================================================
+    // 3. CUSTOM INLINE VECTOR ARTWORK FOR EVERY GIFT ON ALL SHEETS
+    // =========================================================================
+    function getGiftArtSvg(artId) {
+      switch (artId) {
+        case 'quarter-rest':
+          return ``;
+        case 'coat':
+          return `
+            <path d="M40 14 L60 14 L66 74 L34 74 Z" fill="#60a5fa" stroke="#1e3a8a" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M40 16 L22 48 L30 54 L41 32 Z" fill="#60a5fa" stroke="#1e3a8a" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M60 16 L78 48 L70 54 L59 32 Z" fill="#60a5fa" stroke="#1e3a8a" stroke-width="2" stroke-linejoin="round"/>
+            <line x1="50" y1="14" x2="50" y2="74" stroke="#1e3a8a" stroke-width="2"/>
+            <line x1="36" y1="30" x2="64" y2="30" stroke="#1e3a8a" stroke-width="1.5"/>
+            <line x1="35" y1="45" x2="65" y2="45" stroke="#1e3a8a" stroke-width="1.5"/>
+            <line x1="35" y1="60" x2="65" y2="60" stroke="#1e3a8a" stroke-width="1.5"/>`;
+        case 'dog':
+          return `
+            <ellipse cx="42" cy="54" rx="14" ry="20" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+            <circle cx="42" cy="30" r="14" fill="#d97706"/>
+            <ellipse cx="29" cy="32" rx="5" ry="12" fill="#92400e"/>
+            <ellipse cx="55" cy="32" rx="5" ry="12" fill="#92400e"/>
+            <circle cx="42" cy="33" r="8" fill="#ffffff"/>
+            <circle cx="38" cy="27" r="2" fill="#0f172a"/>
+            <circle cx="46" cy="27" r="2" fill="#0f172a"/>
+            <circle cx="42" cy="32" r="2.5" fill="#0f172a"/>
+            <path d="M54 46 L64 34" stroke="#ffffff" stroke-width="7" stroke-linecap="round"/>
+            <circle cx="64" cy="34" r="4" fill="#fed7aa"/>`;
+        case 'play-doh':
+          return `
+            <path d="M18 44 C14 36 24 30 32 34 C40 30 46 40 42 48 C36 54 20 52 18 44 Z" fill="#10b981" stroke="#047857" stroke-width="1.8"/>
+            <ellipse cx="60" cy="52" rx="14" ry="10" fill="#ec4899" stroke="#be185d" stroke-width="1.8"/>
+            <path d="M82 38 C84 32 96 32 100 38 C102 44 88 46 82 38 Z" fill="#f97316" stroke="#c2410c" stroke-width="1.8"/>`;
+        case 'bike':
+          return `
+            <circle cx="32" cy="56" r="17" fill="none" stroke="#334155" stroke-width="3.5"/>
+            <circle cx="88" cy="56" r="17" fill="none" stroke="#334155" stroke-width="3.5"/>
+            <polyline points="32,56 52,32 78,32 60,56 32,56" fill="none" stroke="#ea580c" stroke-width="4" stroke-linejoin="round"/>
+            <line x1="52" y1="32" x2="47" y2="21" stroke="#1e293b" stroke-width="3"/>
+            <rect x="40" y="18" width="14" height="5" rx="2.5" fill="#0f172a"/>
+            <polyline points="75,20 81,20 88,56" fill="none" stroke="#ea580c" stroke-width="3.5" stroke-linecap="round"/>`;
+        case 'doll-house':
+          return `
+            <polygon points="18,26 40,10 62,26" fill="#f472b6" stroke="#be185d" stroke-width="2"/>
+            <rect x="20" y="26" width="40" height="48" fill="#fbcfe8" stroke="#be185d" stroke-width="2"/>
+            <rect x="24" y="30" width="14" height="16" fill="#bae6fd" stroke="#0284c7" stroke-width="1.5"/>
+            <rect x="42" y="30" width="14" height="16" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+            <rect x="24" y="52" width="10" height="22" fill="#ec4899" stroke="#9d174d" stroke-width="1.5"/>
+            <rect x="40" y="52" width="16" height="14" rx="6" fill="#bae6fd" stroke="#0284c7" stroke-width="1.5"/>
+            <circle cx="78" cy="46" r="6" fill="#fed7aa"/>
+            <polygon points="73,52 83,52 88,72 68,72" fill="#facc15" stroke="#ca8a04" stroke-width="1.5"/>`;
+        case 'shirt':
+          return `
+            <path d="M36 14 L58 14 L60 72 L34 72 Z" fill="#e11d48" stroke="#881337" stroke-width="2"/>
+            <path d="M36 16 L22 50 L28 53 L37 30 Z" fill="#e11d48" stroke="#881337" stroke-width="2"/>
+            <path d="M58 16 L72 50 L66 53 L57 30 Z" fill="#e11d48" stroke="#881337" stroke-width="2"/>
+            <line x1="47" y1="14" x2="47" y2="72" stroke="#1e293b" stroke-width="1.8"/>
+            <line x1="35" y1="30" x2="59" y2="30" stroke="#1e293b" stroke-width="1.5"/>
+            <line x1="35" y1="46" x2="59" y2="46" stroke="#1e293b" stroke-width="1.5"/>`;
+        case 'hat':
+          return `
+            <path d="M36 52 Q60 14 86 48 L92 56 L32 56 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="2"/>
+            <path d="M26 55 Q42 46 60 55 Z" fill="#b91c1c" stroke="#7f1d1d" stroke-width="1.8"/>`;
+        case 'kit-ten':
+          return `
+            <ellipse cx="48" cy="52" rx="18" ry="14" fill="#94a3b8" stroke="#475569" stroke-width="1.8"/>
+            <circle cx="38" cy="34" r="14" fill="#f8fafc" stroke="#475569" stroke-width="1.8"/>
+            <polygon points="26,24 30,12 36,22" fill="#94a3b8" stroke="#475569" stroke-width="1.5"/>
+            <polygon points="50,24 46,12 40,22" fill="#94a3b8" stroke="#475569" stroke-width="1.5"/>
+            <circle cx="34" cy="33" r="2" fill="#0f172a"/>
+            <circle cx="43" cy="33" r="2" fill="#0f172a"/>
+            <polygon points="37,37 40,37 38.5,39" fill="#f43f5e"/>`;
+        case 'drum':
+          return `
+            <rect x="26" y="24" width="54" height="36" rx="4" fill="#dc2626" stroke="#7f1d1d" stroke-width="2.2"/>
+            <line x1="34" y1="24" x2="34" y2="60" stroke="#facc15" stroke-width="2.5"/>
+            <line x1="53" y1="24" x2="53" y2="60" stroke="#facc15" stroke-width="2.5"/>
+            <line x1="72" y1="24" x2="72" y2="60" stroke="#facc15" stroke-width="2.5"/>
+            <ellipse cx="53" cy="24" rx="27" ry="7" fill="#f1f5f9" stroke="#64748b" stroke-width="2"/>
+            <line x1="18" y1="34" x2="44" y2="23" stroke="#d97706" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="88" y1="34" x2="62" y2="23" stroke="#d97706" stroke-width="2.5" stroke-linecap="round"/>`;
+        case 'doll':
+          return `
+            <circle cx="48" cy="26" r="13" fill="#fed7aa"/>
+            <path d="M34 26 Q34 10 48 10 Q62 10 62 26" fill="#facc15" stroke="#ca8a04" stroke-width="1.8"/>
+            <polygon points="38,40 58,40 70,70 26,70" fill="#38bdf8" stroke="#0284c7" stroke-width="2"/>
+            <circle cx="44" cy="25" r="1.8" fill="#0f172a"/>
+            <circle cx="52" cy="25" r="1.8" fill="#0f172a"/>`;
+        case 'bar-bie':
+          return `
+            <rect x="46" y="22" width="46" height="44" fill="#e2e8f0" stroke="#64748b" stroke-width="1.8"/>
+            <rect x="52" y="28" width="34" height="18" fill="#7dd3fc"/>
+            <circle cx="32" cy="24" r="10" fill="#fed7aa"/>
+            <path d="M22 24 Q32 8 42 24 L44 42 L20 42 Z" fill="#fef08a"/>
+            <rect x="26" y="34" width="12" height="14" fill="#ef4444"/>
+            <rect x="26" y="48" width="12" height="10" fill="#3b82f6"/>`;
+        case 'robot':
+          return `
+            <line x1="60" y1="8" x2="60" y2="18" stroke="#64748b" stroke-width="3"/>
+            <circle cx="60" cy="7" r="3.5" fill="#ef4444"/>
+            <path d="M46 24 C46 14 74 14 74 24 Z" fill="#38bdf8" stroke="#0284c7" stroke-width="1.8"/>
+            <rect x="42" y="24" width="36" height="32" rx="6" fill="#4ade80" stroke="#15803d" stroke-width="2"/>
+            <rect x="52" y="34" width="16" height="10" rx="2" fill="#e11d48"/>
+            <rect x="47" y="56" width="9" height="16" fill="#4ade80" stroke="#15803d" stroke-width="1.5"/>
+            <rect x="64" y="56" width="9" height="16" fill="#4ade80" stroke="#15803d" stroke-width="1.5"/>`;
+        case 'roc-ket':
+          return `
+            <g transform="translate(60, 44) rotate(-42)">
+              <polygon points="-22,12 -34,26 -14,22" fill="#dc2626"/>
+              <polygon points="22,12 34,26 14,22" fill="#dc2626"/>
+              <path d="M0 -34 C16 -16 18 10 14 24 L-14 24 C-18 10 -16 -16 0 -34 Z" fill="#e2e8f0" stroke="#475569" stroke-width="2"/>
+              <path d="M0 -34 C8 -24 12 -16 13 -10 L-13 -10 C-12 -16 -8 -24 0 -34 Z" fill="#dc2626"/>
+              <circle cx="0" cy="-2" r="7" fill="#38bdf8" stroke="#dc2626" stroke-width="2.5"/>
+              <polygon points="-8,24 0,42 8,24" fill="#f97316"/>
+            </g>`;
+        case 'cra-yons':
+          return `
+            <rect x="34" y="32" width="52" height="40" rx="3" fill="#f59e0b" stroke="#b45309" stroke-width="2"/>
+            <rect x="40" y="16" width="8" height="22" fill="#ef4444"/>
+            <rect x="50" y="14" width="8" height="24" fill="#22c55e"/>
+            <rect x="60" y="16" width="8" height="22" fill="#3b82f6"/>
+            <rect x="70" y="13" width="8" height="25" fill="#a855f7"/>
+            <rect x="38" y="40" width="44" height="14" fill="#22c55e"/>`;
+        case 'games':
+          return `
+            <rect x="16" y="22" width="44" height="34" rx="3" transform="rotate(8 38 39)" fill="#cbd5e1" stroke="#475569" stroke-width="1.8"/>
+            <rect x="72" y="20" width="12" height="20" rx="2" fill="#22c55e"/>
+            <rect x="82" y="22" width="12" height="20" rx="2" fill="#ef4444"/>
+            <rect x="92" y="24" width="12" height="20" rx="2" fill="#facc15"/>
+            <rect x="74" y="54" width="13" height="13" rx="2" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
+            <rect x="88" y="46" width="13" height="13" rx="2" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>`;
+        case 'shoes':
+          return `
+            <g transform="translate(-8, -8)">
+              <path d="M22 54 L36 28 L52 32 L62 44 L76 48 C80 50 80 56 74 58 L22 58 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M22 55 L76 55 L74 60 L22 60 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+            </g>
+            <g transform="translate(8, 6)">
+              <path d="M22 54 L36 28 L52 32 L62 44 L76 48 C80 50 80 56 74 58 L22 58 Z" fill="#ef4444" stroke="#7f1d1d" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M22 55 L76 55 L74 60 L22 60 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+            </g>`;
+        case 'ball':
+          return `
+            <circle cx="34" cy="44" r="23" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+            <polygon points="34,34 42,40 39,49 29,49 26,40" fill="#1e293b"/>
+            <polygon points="34,20 40,25 34,30 28,25" fill="#1e293b"/>
+            <g transform="translate(86, 44) rotate(-36)">
+              <ellipse cx="0" cy="0" rx="25" ry="14" fill="#9a3412" stroke="#431407" stroke-width="2"/>
+              <line x1="-10" y1="0" x2="10" y2="0" stroke="#ffffff" stroke-width="2"/>
+              <line x1="-6" y1="-4" x2="-6" y2="4" stroke="#ffffff" stroke-width="2"/>
+              <line x1="0" y1="-4" x2="0" y2="4" stroke="#ffffff" stroke-width="2"/>
+              <line x1="6" y1="-4" x2="6" y2="4" stroke="#ffffff" stroke-width="2"/>
+            </g>`;
+        case 'ipad-blue':
+          return `
+            <rect x="38" y="12" width="44" height="60" rx="5" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
+            <rect x="42" y="18" width="36" height="46" rx="2" fill="#38bdf8"/>
+            <polygon points="42,18 78,18 42,64" fill="#7dd3fc" opacity="0.5"/>`;
+        case 'smart-watch':
+          return `
+            <path d="M36 10 L60 10 L64 26 L32 26 Z" fill="#334155" stroke="#0f172a" stroke-width="1.8"/>
+            <path d="M32 62 L64 62 L60 78 L36 78 Z" fill="#334155" stroke="#0f172a" stroke-width="1.8"/>
+            <rect x="26" y="23" width="44" height="42" rx="10" fill="#1e293b" stroke="#0f172a" stroke-width="2.5"/>
+            <rect x="31" y="28" width="34" height="32" rx="7" fill="#38bdf8"/>`;
+        case 'skis':
+          return `
+            <g transform="translate(2, 0)">
+              <rect x="32" y="12" width="10" height="68" rx="5" fill="#3b82f6" stroke="#1e3a8a" stroke-width="2"/>
+              <rect x="48" y="12" width="10" height="68" rx="5" fill="#3b82f6" stroke="#1e3a8a" stroke-width="2"/>
+              <line x1="24" y1="14" x2="18" y2="76" stroke="#475569" stroke-width="2.5"/>
+              <line x1="66" y1="14" x2="72" y2="76" stroke="#475569" stroke-width="2.5"/>
+            </g>`;
+        case 'ice-skates':
+          return `
+            <g transform="translate(14, 0)">
+              <path d="M52 14 L66 14 L72 40 L86 44 C90 46 90 52 84 52 L52 52 Z" fill="#e0f2fe" stroke="#475569" stroke-width="1.8"/>
+              <line x1="48" y1="58" x2="92" y2="58" stroke="#64748b" stroke-width="3" stroke-linecap="round"/>
+              <path d="M40 20 L54 20 L60 46 L74 50 C78 52 78 58 72 58 L40 58 Z" fill="#bae6fd" stroke="#1e293b" stroke-width="2"/>
+              <line x1="36" y1="64" x2="80" y2="64" stroke="#475569" stroke-width="3.2" stroke-linecap="round"/>
+            </g>`;
+        case 'gui-tar':
+          return `
+            <g transform="translate(56, 46) rotate(-35)">
+              <rect x="14" y="-4" width="44" height="8" rx="2" fill="#d97706" stroke="#78350f" stroke-width="1.5"/>
+              <ellipse cx="-14" cy="0" rx="21" ry="17" fill="#f59e0b" stroke="#92400e" stroke-width="2"/>
+              <ellipse cx="6" cy="0" rx="14" ry="12" fill="#f59e0b" stroke="#92400e" stroke-width="2"/>
+              <circle cx="2" cy="0" r="5.5" fill="#451a03"/>
+            </g>`;
+        case 'gift-cards':
+          return `
+            <rect x="34" y="20" width="52" height="34" rx="5" transform="rotate(-10 60 37)" fill="#60a5fa" stroke="#2563eb" stroke-width="1.8"/>
+            <rect x="22" y="32" width="54" height="36" rx="5" fill="#fb7185" stroke="#e11d48" stroke-width="2"/>
+            <rect x="36" y="32" width="6" height="36" fill="#fde047"/>
+            <rect x="22" y="47" width="54" height="6" fill="#fde047"/>
+            <text x="60" y="52" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="900">$</text>`;
+        case 'skirt':
+          return `
+            <polygon points="36,22 60,22 76,66 20,66" fill="#f9a8d4" stroke="#be185d" stroke-width="2" stroke-linejoin="round"/>
+            <rect x="34" y="19" width="28" height="6" rx="2" fill="#f472b6" stroke="#be185d" stroke-width="1.8"/>`;
+        case 'jeans':
+          return `
+            <path d="M32 16 L64 16 L66 76 L54 76 L48 40 L42 76 L30 76 Z" fill="#3b82f6" stroke="#1e3a8a" stroke-width="2.2" stroke-linejoin="round"/>`;
+        case 'jac-ket':
+          return `
+            <path d="M30 20 L46 20 L46 66 L24 66 L24 34 L16 56 L10 53 L18 24 Z" fill="#3b82f6" stroke="#1e3a8a" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M66 20 L50 20 L50 66 L72 66 L72 34 L80 56 L86 53 L78 24 Z" fill="#3b82f6" stroke="#1e3a8a" stroke-width="1.8" stroke-linejoin="round"/>
+            <rect x="30" y="22" width="36" height="42" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.5"/>`;
+        case 'skate-board':
+          return `
+            <g transform="translate(58, 44) rotate(-22)">
+              <rect x="-42" y="-8" width="84" height="16" rx="8" fill="#ef4444" stroke="#7f1d1d" stroke-width="2"/>
+              <circle cx="-24" cy="13" r="6" fill="#f97316" stroke="#1e293b" stroke-width="2"/>
+              <circle cx="24" cy="13" r="6" fill="#f97316" stroke="#1e293b" stroke-width="2"/>
+            </g>`;
+        case 'puz-zle':
+          return `
+            <rect x="44" y="20" width="24" height="24" rx="3" fill="#facc15"/>
+            <rect x="68" y="20" width="24" height="24" rx="3" fill="#ef4444"/>
+            <rect x="44" y="44" width="24" height="24" rx="3" fill="#22c55e"/>
+            <rect x="68" y="44" width="24" height="24" rx="3" fill="#3b82f6"/>`;
+        case 'fid-get-toy':
+          return `
+            <rect x="28" y="10" width="64" height="64" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+            <rect x="32" y="14" width="56" height="9" rx="3" fill="#ef4444"/>
+            <rect x="32" y="24" width="56" height="9" rx="3" fill="#f97316"/>
+            <rect x="32" y="34" width="56" height="9" rx="3" fill="#facc15"/>
+            <rect x="32" y="44" width="56" height="9" rx="3" fill="#22c55e"/>
+            <rect x="32" y="54" width="56" height="9" rx="3" fill="#38bdf8"/>
+            <rect x="32" y="64" width="56" height="7" rx="3" fill="#a855f7"/>
+            <circle cx="42" cy="18.5" r="2.8" fill="#fca5a5"/><circle cx="54" cy="18.5" r="2.8" fill="#fca5a5"/><circle cx="66" cy="18.5" r="2.8" fill="#fca5a5"/><circle cx="78" cy="18.5" r="2.8" fill="#fca5a5"/>
+            <circle cx="42" cy="38.5" r="2.8" fill="#fef08a"/><circle cx="54" cy="38.5" r="2.8" fill="#fef08a"/><circle cx="66" cy="38.5" r="2.8" fill="#fef08a"/><circle cx="78" cy="38.5" r="2.8" fill="#fef08a"/>
+            <circle cx="42" cy="58.5" r="2.8" fill="#bae6fd"/><circle cx="54" cy="58.5" r="2.8" fill="#bae6fd"/><circle cx="66" cy="58.5" r="2.8" fill="#bae6fd"/><circle cx="78" cy="58.5" r="2.8" fill="#bae6fd"/>`;
+        case 'com-pu-ter':
+          return `
+            <rect x="30" y="14" width="60" height="38" rx="4" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
+            <rect x="35" y="19" width="50" height="28" rx="2" fill="#38bdf8"/>
+            <polygon points="22,52 98,52 104,62 16,62" fill="#94a3b8" stroke="#334155" stroke-width="1.8"/>
+            <rect x="48" y="55" width="24" height="4" rx="1" fill="#475569"/>`;
+        case 'in-stru-ments':
+          return `
+            <rect x="24" y="20" width="72" height="32" rx="3" fill="#1e293b" stroke="#0f172a" stroke-width="1.8"/>
+            <rect x="28" y="24" width="64" height="20" fill="#ffffff"/>
+            <line x1="36" y1="24" x2="36" y2="44" stroke="#0f172a" stroke-width="2"/>
+            <line x1="44" y1="24" x2="44" y2="44" stroke="#0f172a" stroke-width="2"/>
+            <line x1="52" y1="24" x2="52" y2="44" stroke="#0f172a" stroke-width="2"/>
+            <line x1="60" y1="24" x2="60" y2="44" stroke="#0f172a" stroke-width="2"/>
+            <line x1="68" y1="24" x2="68" y2="44" stroke="#0f172a" stroke-width="2"/>
+            <line x1="76" y1="24" x2="76" y2="44" stroke="#0f172a" stroke-width="2"/>
+            <line x1="84" y1="24" x2="84" y2="44" stroke="#0f172a" stroke-width="2"/>
+            <rect x="36" y="46" width="38" height="26" rx="3" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.8"/>
+            <ellipse cx="55" cy="46" rx="19" ry="5" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
+            <ellipse cx="86" cy="56" rx="12" ry="15" fill="#f59e0b" stroke="#92400e" stroke-width="1.8"/>
+            <rect x="83" y="14" width="6" height="32" fill="#d97706"/>
+            <polygon points="14,34 34,46 18,56" fill="#facc15" stroke="#ca8a04" stroke-width="1.5"/>`;
+        case 'bi-cy-cle':
+          return `
+            <circle cx="30" cy="54" r="18" fill="none" stroke="#f472b6" stroke-width="3.5"/>
+            <circle cx="92" cy="54" r="18" fill="none" stroke="#f472b6" stroke-width="3.5"/>
+            <polyline points="30,54 52,30 78,30 60,54 30,54" fill="none" stroke="#fb7185" stroke-width="4" stroke-linejoin="round"/>
+            <line x1="52" y1="30" x2="46" y2="20" stroke="#38bdf8" stroke-width="3"/>
+            <rect x="39" y="17" width="14" height="5" rx="2.5" fill="#0284c7"/>
+            <polyline points="75,18 82,18 92,54" fill="none" stroke="#fb7185" stroke-width="3.5" stroke-linecap="round"/>
+            <polygon points="82,20 98,20 95,34 84,34" fill="#93c5fd" stroke="#2563eb" stroke-width="1.5"/>`;
+        case 'scoo-ter':
+          return `
+            <circle cx="32" cy="64" r="8" fill="#facc15" stroke="#1e293b" stroke-width="2.5"/>
+            <circle cx="92" cy="64" r="8" fill="#facc15" stroke="#1e293b" stroke-width="2.5"/>
+            <rect x="36" y="60" width="52" height="6" rx="3" fill="#fb7185" stroke="#be185d" stroke-width="1.5"/>
+            <line x1="36" y1="60" x2="46" y2="16" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round"/>
+            <line x1="38" y1="16" x2="54" y2="16" stroke="#0284c7" stroke-width="4" stroke-linecap="round"/>`;
+        case 'ipad-dark':
+          return `
+            <rect x="26" y="20" width="68" height="46" rx="6" fill="#1e293b" stroke="#0f172a" stroke-width="2.2"/>
+            <rect x="33" y="25" width="52" height="36" rx="2" fill="#38bdf8"/>
+            <polygon points="33,25 85,25 33,61" fill="#7dd3fc" opacity="0.45"/>
+            <circle cx="89.5" cy="43" r="2.2" fill="#64748b"/>`;
+        // --- NEWLY ADDED ARTWORK FROM SOURCES 7, 8 & 9 ---
+        case 'squish-mal-low':
+          return `
+            <ellipse cx="42" cy="22" rx="7" ry="12" fill="#f59e0b" stroke="#92400e" stroke-width="1.8"/>
+            <ellipse cx="78" cy="22" rx="7" ry="12" fill="#f59e0b" stroke="#92400e" stroke-width="1.8"/>
+            <ellipse cx="42" cy="23" rx="3.5" ry="7" fill="#fef3c7"/>
+            <ellipse cx="78" cy="23" rx="3.5" ry="7" fill="#fef3c7"/>
+            <path d="M32 54 C32 24 46 16 60 16 C74 16 88 24 88 54 C88 70 76 76 60 76 C44 76 32 70 32 54 Z" fill="#fbbf24" stroke="#92400e" stroke-width="2"/>
+            <ellipse cx="60" cy="61" rx="20" ry="14" fill="#ffffff"/>
+            <ellipse cx="52" cy="34" rx="4" ry="2.2" fill="#ffffff"/>
+            <ellipse cx="68" cy="34" rx="4" ry="2.2" fill="#ffffff"/>
+            <circle cx="49" cy="42" r="3.2" fill="#0f172a"/>
+            <circle cx="71" cy="42" r="3.2" fill="#0f172a"/>
+            <ellipse cx="60" cy="46" rx="6" ry="4.5" fill="#ffffff"/>
+            <circle cx="60" cy="44.5" r="2.4" fill="#0f172a"/>
+            <path d="M56 48 Q60 51 64 48" stroke="#0f172a" stroke-width="1.5" fill="none"/>`;
+        case 'books':
+          return `
+            <polygon points="18,52 64,62 102,52 56,42" fill="#0284c7" stroke="#0369a1" stroke-width="1.6"/>
+            <polygon points="18,52 64,62 64,72 18,62" fill="#0ea5e9" stroke="#0369a1" stroke-width="1.6"/>
+            <polygon points="64,62 102,52 102,62 64,72" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.4"/>
+            <polygon points="84,57 90,55.5 90,67 84,65" fill="#ef4444"/>
+            <polygon points="22,38 68,48 106,38 60,28" fill="#65a30d" stroke="#3f6212" stroke-width="1.6"/>
+            <polygon points="22,38 68,48 68,58 22,48" fill="#84cc16" stroke="#3f6212" stroke-width="1.6"/>
+            <polygon points="68,48 106,38 106,48 68,58" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.4"/>
+            <polygon points="26,24 66,34 98,25 58,15" fill="#ea580c" stroke="#9a3412" stroke-width="1.6"/>
+            <polygon points="26,24 66,34 66,44 26,34" fill="#f97316" stroke="#9a3412" stroke-width="1.6"/>
+            <polygon points="66,34 98,25 98,35 66,44" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>`;
+        case 'train-2':
+          return `
+            <path d="M8 58 Q60 66 114 62" fill="none" stroke="#475569" stroke-width="1.8"/>
+            <rect x="12" y="24" width="22" height="20" fill="#be123c" stroke="#881337" stroke-width="1.4"/>
+            <rect x="10" y="21" width="26" height="4" fill="#9f1239"/>
+            <circle cx="17" cy="47" r="4" fill="#334155"/><circle cx="29" cy="47" r="4" fill="#334155"/>
+            <rect x="38" y="26" width="22" height="20" fill="#0d9488" stroke="#115e59" stroke-width="1.4"/>
+            <rect x="36" y="23" width="26" height="4" fill="#0f766e"/>
+            <circle cx="43" cy="49" r="4" fill="#334155"/><circle cx="55" cy="49" r="4" fill="#334155"/>
+            <rect x="64" y="28" width="22" height="20" fill="#ea580c" stroke="#9a3412" stroke-width="1.4"/>
+            <rect x="62" y="25" width="26" height="4" fill="#c2410c"/>
+            <circle cx="69" cy="51" r="4" fill="#334155"/><circle cx="81" cy="51" r="4" fill="#334155"/>
+            <rect x="90" y="30" width="12" height="22" fill="#0284c7" stroke="#0369a1" stroke-width="1.4"/>
+            <rect x="102" y="38" width="12" height="14" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.4"/>
+            <rect x="106" y="31" width="5" height="7" fill="#1e293b"/>
+            <circle cx="96" cy="55" r="4" fill="#334155"/><circle cx="108" cy="55" r="4" fill="#334155"/>`;
+        case 'train-1':
+          return `
+            <rect x="18" y="32" width="14" height="28" fill="#0284c7" stroke="#0369a1" stroke-width="1.6"/>
+            <rect x="16" y="28" width="18" height="4" fill="#dc2626"/>
+            <rect x="32" y="42" width="22" height="18" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.6"/>
+            <rect x="44" y="32" width="6" height="10" fill="#1e293b"/>
+            <circle cx="24" cy="63" r="5" fill="#facc15" stroke="#1e293b" stroke-width="2"/>
+            <circle cx="38" cy="63" r="5" fill="#facc15" stroke="#1e293b" stroke-width="2"/>
+            <circle cx="49" cy="63" r="5" fill="#facc15" stroke="#1e293b" stroke-width="2"/>
+            <rect x="64" y="32" width="38" height="28" fill="#be123c" stroke="#881337" stroke-width="1.6"/>
+            <rect x="62" y="28" width="42" height="4" fill="#1e293b"/>
+            <rect x="68" y="36" width="8" height="10" fill="#bae6fd"/>
+            <rect x="79" y="36" width="8" height="10" fill="#bae6fd"/>
+            <rect x="90" y="36" width="8" height="10" fill="#bae6fd"/>
+            <circle cx="71" cy="63" r="5" fill="#334155"/><circle cx="83" cy="63" r="5" fill="#334155"/><circle cx="95" cy="63" r="5" fill="#334155"/>`;
+        case 'clothes-2':
+          return `
+            <rect x="18" y="18" width="32" height="46" rx="4" fill="#a855f7" stroke="#6b21a8" stroke-width="1.8"/>
+            <rect x="12" y="20" width="8" height="14" rx="2" fill="#ffffff" stroke="#6b21a8" stroke-width="1.5"/>
+            <rect x="48" y="20" width="8" height="14" rx="2" fill="#ffffff" stroke="#6b21a8" stroke-width="1.5"/>
+            <rect x="64" y="46" width="42" height="18" rx="3" fill="#ef4444" stroke="#991b1b" stroke-width="1.5"/>
+            <rect x="64" y="38" width="42" height="14" rx="3" fill="#facc15" stroke="#a16207" stroke-width="1.5"/>
+            <rect x="64" y="30" width="42" height="14" rx="3" fill="#22c55e" stroke="#166534" stroke-width="1.5"/>
+            <rect x="64" y="20" width="42" height="16" rx="3" fill="#e2e8f0" stroke="#475569" stroke-width="1.5"/>
+            <polygon points="81,20 89,20 87,32 85,35 83,32" fill="#dc2626"/>`;
+        case 'clothes-1':
+          return `
+            <rect x="16" y="14" width="28" height="22" rx="3" fill="#3b82f6" stroke="#1e3a8a" stroke-width="1.5"/>
+            <path d="M20 42 L38 42 L40 74 L33 74 L29 54 L25 74 L18 74 Z" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="1.5"/>
+            <rect x="74" y="14" width="28" height="22" rx="3" fill="#fbcfe8" stroke="#be185d" stroke-width="1.5"/>
+            <polygon points="78,42 96,42 104,72 70,72" fill="#f472b6" stroke="#be185d" stroke-width="1.5"/>`;
+        case 'vid-e-o-games':
+          return `
+            <rect x="16" y="14" width="38" height="54" rx="6" fill="#4f46e5" stroke="#1e1b4b" stroke-width="2"/>
+            <rect x="21" y="19" width="28" height="24" rx="2" fill="#38bdf8"/>
+            <circle cx="35" cy="31" r="6" fill="#facc15"/>
+            <rect x="23" y="50" width="8" height="3" fill="#cbd5e1"/><rect x="25.5" y="47.5" width="3" height="8" fill="#cbd5e1"/>
+            <circle cx="43" cy="50" r="2.5" fill="#ef4444"/><circle cx="47" cy="54" r="2.5" fill="#22c55e"/>
+            <g transform="translate(84, 34) rotate(24)">
+              <rect x="-22" y="-12" width="44" height="24" rx="10" fill="#94a3b8" stroke="#334155" stroke-width="2"/>
+              <circle cx="-11" cy="0" r="5" fill="#475569"/>
+              <circle cx="11" cy="-3" r="2.5" fill="#22c55e"/><circle cx="15" cy="1" r="2.5" fill="#ef4444"/>
+            </g>
+            <path d="M74 48 L92 48 L90 72 L76 72 Z" fill="#fed7aa" stroke="#9a3412" stroke-width="1.6"/>`;
+        case 'pok-e-mon-cards':
+          return `
+            <polygon points="22,12 32,28 26,32" fill="#facc15" stroke="#854d0e" stroke-width="1.5"/>
+            <polygon points="56,14 44,28 50,32" fill="#facc15" stroke="#854d0e" stroke-width="1.5"/>
+            <ellipse cx="38" cy="48" rx="15" ry="20" fill="#facc15" stroke="#854d0e" stroke-width="1.8"/>
+            <circle cx="38" cy="32" r="12" fill="#facc15" stroke="#854d0e" stroke-width="1.8"/>
+            <circle cx="34" cy="30" r="2" fill="#0f172a"/><circle cx="42" cy="30" r="2" fill="#0f172a"/>
+            <circle cx="31" cy="35" r="2.5" fill="#ef4444"/><circle cx="45" cy="35" r="2.5" fill="#ef4444"/>
+            <rect x="74" y="18" width="28" height="40" rx="3" transform="rotate(14 88 38)" fill="#1d4ed8" stroke="#facc15" stroke-width="2"/>
+            <rect x="66" y="24" width="28" height="40" rx="3" transform="rotate(-12 80 44)" fill="#2563eb" stroke="#facc15" stroke-width="2"/>
+            <circle cx="80" cy="44" r="8" fill="#ef4444" stroke="#ffffff" stroke-width="1.5"/>`;
+        case 'car':
+          return `
+            <path d="M18 52 L24 38 L44 30 L74 30 L94 40 L104 44 L104 54 L18 54 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="2" stroke-linejoin="round"/>
+            <polygon points="44,33 72,33 84,41 36,41" fill="#334155"/>
+            <circle cx="36" cy="54" r="9" fill="#1e293b" stroke="#cbd5e1" stroke-width="2"/>
+            <circle cx="36" cy="54" r="4" fill="#94a3b8"/>
+            <circle cx="86" cy="54" r="9" fill="#1e293b" stroke="#cbd5e1" stroke-width="2"/>
+            <circle cx="86" cy="54" r="4" fill="#94a3b8"/>`;
+        case 'cook-ies':
+          return `
+            <polygon points="38,14 44,28 58,28 47,38 51,52 38,44 25,52 29,38 18,28 32,28" fill="#d97706" stroke="#92400e" stroke-width="1.8"/>
+            <polygon points="38,18 42,29 53,29 44,36 47,47 38,40 29,47 32,36 23,29 34,29" fill="#ffffff"/>
+            <polygon points="78,24 84,38 98,38 87,48 91,62 78,54 65,62 69,48 58,38 72,38" fill="#b45309" stroke="#78350f" stroke-width="1.8"/>
+            <polygon points="78,28 82,39 93,39 84,46 87,57 78,50 69,57 72,46 63,39 74,39" fill="#fef2f2"/>
+            <circle cx="78" cy="43" r="2" fill="#ef4444"/><circle cx="73" cy="47" r="2" fill="#22c55e"/><circle cx="83" cy="47" r="2" fill="#ef4444"/>`;
+        case 'le-gos':
+          return `
+            <rect x="20" y="54" width="38" height="14" fill="#ef4444" stroke="#991b1b" stroke-width="1.5"/>
+            <rect x="20" y="40" width="38" height="14" fill="#facc15" stroke="#a16207" stroke-width="1.5"/>
+            <rect x="20" y="26" width="14" height="14" fill="#3b82f6" stroke="#1e3a8a" stroke-width="1.5"/>
+            <rect x="44" y="26" width="14" height="14" fill="#22c55e" stroke="#166534" stroke-width="1.5"/>
+            <rect x="20" y="16" width="38" height="10" fill="#2563eb" stroke="#1e3a8a" stroke-width="1.5"/>
+            <rect x="68" y="34" width="28" height="12" fill="#4ade80" stroke="#15803d" stroke-width="1.5"/>
+            <rect x="74" y="46" width="26" height="12" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.5"/>`;
+        case 'toy-sol-diers':
+          return `
+            ${[32, 60, 88].map(sx => `
+              <g transform="translate(${sx}, 0)">
+                <path d="M-8 16 Q0 8 8 16 Z" fill="#15803d" stroke="#052e16" stroke-width="1.4"/>
+                <circle cx="0" cy="20" r="6" fill="#fed7aa"/>
+                <rect x="-8" y="26" width="16" height="22" rx="2" fill="#16a34a" stroke="#052e16" stroke-width="1.4"/>
+                <rect x="-7" y="48" width="6" height="20" fill="#15803d"/>
+                <rect x="1" y="48" width="6" height="20" fill="#15803d"/>
+                <rect x="-9" y="68" width="8" height="4" fill="#0f172a"/>
+                <rect x="1" y="68" width="8" height="4" fill="#0f172a"/>
+              </g>`).join('')}`;
+        case 'ac-tion-fi-gures':
+          return `
+            <g transform="translate(30, 0)">
+              <circle cx="0" cy="20" r="6" fill="#fed7aa"/>
+              <path d="M-6 18 Q0 10 6 18 Z" fill="#7e22ce"/>
+              <rect x="-7" y="26" width="14" height="22" fill="#6b21a8"/>
+              <rect x="-6" y="48" width="5" height="20" fill="#581c87"/><rect x="1" y="48" width="5" height="20" fill="#581c87"/>
+            </g>
+            <g transform="translate(60, 0)">
+              <polygon points="-14,24 14,24 20,56 -20,56" fill="#0f172a"/>
+              <circle cx="0" cy="18" r="6" fill="#1e3a8a"/>
+              <rect x="-8" y="24" width="16" height="22" fill="#2563eb"/>
+              <rect x="-7" y="46" width="6" height="22" fill="#1d4ed8"/><rect x="1" y="46" width="6" height="22" fill="#1d4ed8"/>
+            </g>
+            <g transform="translate(90, 0)">
+              <circle cx="0" cy="20" r="6" fill="#dc2626"/>
+              <rect x="-7" y="26" width="14" height="22" fill="#ef4444"/>
+              <rect x="-6" y="48" width="5" height="20" fill="#b91c1c"/><rect x="1" y="48" width="5" height="20" fill="#b91c1c"/>
+            </g>`;
+        case 'can-dy':
+          return `
+            <path d="M36 26 C36 10 54 10 54 24 L66 72" fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round"/>
+            <path d="M36 26 C36 10 54 10 54 24 L66 72" fill="none" stroke="#dc2626" stroke-width="11" stroke-dasharray="8 8" stroke-linecap="round"/>
+            <polygon points="62,44 74,36 74,56" fill="#dc2626"/>
+            <polygon points="104,44 92,36 92,56" fill="#dc2626"/>
+            <circle cx="83" cy="46" r="13" fill="#ffffff" stroke="#dc2626" stroke-width="2.5"/>
+            <circle cx="83" cy="46" r="7" fill="none" stroke="#dc2626" stroke-width="3" stroke-dasharray="5 4"/>`;
+        default:
+          return `<rect x="34" y="28" width="52" height="44" rx="5" fill="#dc2626"/><rect x="56" y="28" width="8" height="44" fill="#facc15"/>`;
+      }
+    }
+
+    // =========================================================================
+    // 4. HIGH-RESOLUTION RESCALED SVG MUSICAL NOTATION (QUARTER, EIGHTHS,
+    //    HOLLOW HALF NOTE, QUARTER REST) + EXACT SYLLABLE ALIGNMENT
+    // =========================================================================
+    function renderQuarterNoteSvg(cx, noteY, stemTopY) {
+      const stemX = cx + 8.6;
+      return `
+        <g>
+          <rect x="${stemX}" y="${stemTopY}" width="3.8" height="${noteY - stemTopY}" rx="1" fill="#000000" />
+          <ellipse cx="${cx}" cy="${noteY}" rx="11.5" ry="8.2" transform="rotate(-22 ${cx} ${noteY})" fill="#000000" />
+        </g>`;
+    }
+
+    function renderHalfNoteSvg(cx, noteY, stemTopY) {
+      // Crisp hollow half note with thick tilted rim and clean white interior
+      const stemX = cx + 8.6;
+      return `
+        <g>
+          <rect x="${stemX}" y="${stemTopY}" width="3.8" height="${noteY - stemTopY}" rx="1" fill="#000000" />
+          <ellipse cx="${cx}" cy="${noteY}" rx="11.5" ry="8.2" transform="rotate(-22 ${cx} ${noteY})" fill="#000000" />
+          <ellipse cx="${cx}" cy="${noteY}" rx="7.2" ry="4.2" transform="rotate(-22 ${cx} ${noteY})" fill="#efe2a4" />
+        </g>`;
+    }
+
+    function renderQuarterRestSvg(cx, centerY) {
+      // High-resolution classic musical quarter rest centered at (cx, centerY)
+      return `
+        <g transform="translate(${cx - 10}, ${centerY - 34}) scale(1.12)">
+          <path d="M 6 4 L 18 19 L 9 30 L 20 43 C 12 41 6 46 11 55 L 9 57 C 0 48 1 37 11 35 L 3 25 L 12 14 L 4 5 Z" fill="#000000" />
+        </g>`;
+    }
+
+    function renderBeamedEighthsSvg(lx, rx, noteY, stemTopY) {
+      const lStemX = lx + 8.6;
+      const rStemX = rx + 8.6;
+      const beamW = (rStemX - lStemX) + 3.8;
+      return `
+        <g>
+          <rect x="${lStemX}" y="${stemTopY}" width="3.8" height="${noteY - stemTopY}" rx="1" fill="#000000" />
+          <rect x="${rStemX}" y="${stemTopY}" width="3.8" height="${noteY - stemTopY}" rx="1" fill="#000000" />
+          <rect x="${lStemX}" y="${stemTopY}" width="${beamW}" height="8.5" rx="1" fill="#000000" />
+          <ellipse cx="${lx}" cy="${noteY}" rx="11.5" ry="8.2" transform="rotate(-22 ${lx} ${noteY})" fill="#000000" />
+          <ellipse cx="${rx}" cy="${noteY}" rx="11.5" ry="8.2" transform="rotate(-22 ${rx} ${noteY})" fill="#000000" />
+        </g>`;
+    }
+
+    function buildCardInteriorSvg(item, boxW, boxH) {
+      // Standalone Quarter Rest card (Source 7 & 8)
+      if (item.pattern === 'rest') {
+        return renderQuarterRestSvg(boxW / 2, boxH / 2);
+      }
+
+      const noteBaseY = boxH - 36;
+      const stemTopY = noteBaseY - 56;
+      const textY = boxH - 10;
+      const fontSize = item.beats === 4 ? 19 : (item.beats === 2 ? 18 : 16);
+      let notationAndText = '';
+
+      if (item.beats === 1) {
+        const cx = boxW / 2;
+        if (item.pattern === 'ee') {
+          const spread = boxW * 0.255;
+          const lx = cx - spread;
+          const rx = cx + spread;
+          const s1 = escapeXml(item.syllables[0] || '');
+          const s2 = escapeXml(item.syllables[1] || '');
+          notationAndText = `
+            ${renderBeamedEighthsSvg(lx, rx, noteBaseY, stemTopY)}
+            <text x="${lx}" y="${textY}" text-anchor="middle" fill="#000000" font-family="Georgia, 'Times New Roman', serif" font-weight="900" font-size="${fontSize}" letter-spacing="0.2">${s1}</text>
+            <text x="${rx}" y="${textY}" text-anchor="middle" fill="#000000" font-family="Georgia, 'Times New Roman', serif" font-weight="900" font-size="${fontSize}" letter-spacing="0.2">${s2}</text>`;
+        } else {
+          const s1 = escapeXml(item.syllables[0] || item.label);
+          notationAndText = `
+            ${renderQuarterNoteSvg(cx, noteBaseY, stemTopY)}
+            <text x="${cx}" y="${textY}" text-anchor="middle" fill="#000000" font-family="Georgia, 'Times New Roman', serif" font-weight="900" font-size="${fontSize}" letter-spacing="0.3">${s1}</text>`;
+        }
+      } else if (item.beats === 2) {
+        const b1Center = boxW * 0.26;
+        const b2Center = boxW * 0.74;
+        const eighthSpread = boxW * 0.115;
+
+        if (item.pattern === 'h') {
+          // 2-beat hollow half note on Beat 1 with sustained line across Beat 2 (BOOKS___, TRAIN___, CLOTHES___)
+          const hx = boxW * 0.22;
+          const s1 = escapeXml(item.syllables[0] || item.label);
+          notationAndText = `
+            ${renderHalfNoteSvg(hx, noteBaseY, stemTopY)}
+            <text x="${hx - 14}" y="${textY}" text-anchor="start" fill="#000000" font-family="Georgia, 'Times New Roman', serif" font-weight="900" font-size="${fontSize}" letter-spacing="0.3">${s1}</text>`;
+        } else if (item.pattern === 'ee-q') {
+          const lx = b1Center - eighthSpread;
+          const rx = b1Center + eighthSpread;
+          const qx = b2Center;
+          const s1 = escapeXml(item.syllables[0] || '');
+          const s2 = escapeXml(item.syllables[1] || '');
+          const s3 = escapeXml(item.syllables[2] || '');
+          notationAndText = `
+            ${renderBeamedEighthsSvg(lx, rx, noteBaseY, stemTopY)}
+            ${renderQuarterNoteSvg(qx, noteBaseY, stemTopY)}
+            <text x="${lx}" y="${textY}" text-anchor="middle" fill="#000000" font-family="Georgia, 'Times New Roman', serif" font-weight="900" font-size="${fontSize}" letter-spacing="0.2">${s1}</text>
+            <text x="${rx}" y="${textY}" text-anchor="middle" fill="#000000" font-family="Georgia, 'Times New Roman', serif" font-weight="900" font-size="${fontSize}" letter-spacing="0.2">${s2}</text>
+            <text x="${qx}" y="${textY}" text-anchor="middle" fill="#000000" font-family="Georgia, 'Times New Roman', serif" font-weight="900" font-size="${fontSize}" letter-spacing="0.2">${s3}</text>`;
+        } else if (item.pattern === 'q-ee') {
+          const qx = b1Center;
+          const lx = b2Center - eighthSpread;
+          const rx = b2Center + eighthSpread;
+          const s1 = escapeXml(item.syllables[0] || '');
+          const s2 = escapeXml(item.syllables[1] || '');
+          const s3 = escapeXml(item.syllables[2] || '');
+          const showHyphen = item.id === 'com-pu-ter';
+          notationAndText = `
+            ${renderQuarterNoteSvg(qx, noteBaseY, stemTopY)}
+            ${renderBeamedEighthsSvg(lx, rx, noteBaseY, stemTopY)}
+            <text x="${qx}" y="${textY}" text-anchor="middle" fill="#000000" font-family="Georgia, 'Times New Roman', serif" font-weight="900" font-size="${fontSize}" letter-spacing="0.2">${s1}</text>
+            ${showHyphen ? `<text x="${(qx + lx) / 2}" y="${textY}" text-anchor="middle" fill="#000000" font-family="Georgia, 'Times New Roman', serif" font-weight="900" font-size="${fontSize}">-</text>` : ''}
+            <text x="${lx}" y="${textY}" text-anchor="middle" fill="#000000" font-family="Georgia, 'Times New Roman', serif" font-weight="900" font-size="${fontSize}" letter-spacing="0.2">${s2}</text>
+            <text x="${rx}" y="${textY}" text-anchor="middle" fill="#000000" font-family="Georgia, 'Times New Roman', serif" font-weight="900" font-size="${fontSize}" letter-spacing="0.2">${s3}</text>`;
+        } else if (item.pattern === 'ee-ee') {
+          // 2-beat beamed eighths + beamed eighths (AC-TION FI-GURES)
+          const l1 = b1Center - eighthSpread;
+          const r1 = b1Center + eighthSpread;
+          const l2 = b2Center - eighthSpread;
+          const r2 = b2Center + eighthSpread;
+          notationAndText = `
+            ${renderBeamedEighthsSvg(l1, r1, noteBaseY, stemTopY)}
+            ${renderBeamedEighthsSvg(l2, r2, noteBaseY, stemTopY)}
+            <text x="${l1}" y="${textY}" text-anchor="middle" fill="#000000" font-family="Georgia, 'Times New Roman', serif" font-weight="900" font-size="${fontSize}" letter-spacing="0.2">${escapeXml(item.syllables[0] || '')}</text>
+            <text x="${r1}" y="${textY}" text-anchor="middle" fill="#000000" font-family="Georgia, 'Times New Roman', serif" font-weight="900" font-size="${fontSize}" letter-spacing="0.2">${escapeXml(item.syllables[1] || '')}</text>
+            <text x="${l2}" y="${textY}" text-anchor="middle" fill="#000000" font-family="Georgia, 'Times New Roman', serif" font-weight="900" font-size="${fontSize}" letter-spacing="0.2">${escapeXml(item.syllables[2] || '')}</text>
+            <text x="${r2}" y="${textY}" text-anchor="middle" fill="#000000" font-family="Georgia, 'Times New Roman', serif" font-weight="900" font-size="${fontSize}" letter-spacing="0.2">${escapeXml(item.syllables[3] || '')}</text>`;
+        } else {
+          // q-q
+          const q1 = b1Center;
+          const q2 = b2Center;
+          notationAndText = `
+            ${renderQuarterNoteSvg(q1, noteBaseY, stemTopY)}
+            ${renderQuarterNoteSvg(q2, noteBaseY, stemTopY)}
+            <text x="${q1}" y="${textY}" text-anchor="middle" fill="#000000" font-family="Georgia, 'Times New Roman', serif" font-weight="900" font-size="${fontSize}" letter-spacing="0.3">${escapeXml(item.syllables[0] || '')}</text>
+            <text x="${boxW / 2}" y="${textY}" text-anchor="middle" fill="#000000" font-family="Georgia, 'Times New Roman', serif" font-weight="900" font-size="${fontSize}">-</text>
+            <text x="${q2}" y="${textY}" text-anchor="middle" fill="#000000" font-family="Georgia, 'Times New Roman', serif" font-weight="900" font-size="${fontSize}" letter-spacing="0.3">${escapeXml(item.syllables[1] || '')}</text>`;
+        }
+      } else {
+        // 4-BEAT FULL-TRAIN CARDS (VID-E-O GAMES___, POK-É-MON CARDS___, VID-E-O GAMES + REST)
+        const b1 = boxW * 0.13;
+        const b2 = boxW * 0.38;
+        const b3 = boxW * 0.63;
+        const b4 = boxW * 0.88;
+        const spread = boxW * 0.058;
+        const l1 = b1 - spread;
+        const r1 = b1 + spread;
+
+        const s1 = escapeXml(item.syllables[0] || '');
+        const s2 = escapeXml(item.syllables[1] || '');
+        const s3 = escapeXml(item.syllables[2] || '');
+        const s4 = escapeXml(item.syllables[3] || '');
+
+        if (item.pattern === 'ee-q-h') {
+          notationAndText = `
+            ${renderBeamedEighthsSvg(l1, r1, noteBaseY, stemTopY)}
+            ${renderQuarterNoteSvg(b2, noteBaseY, stemTopY)}
+            ${renderHalfNoteSvg(b3, noteBaseY, stemTopY)}
+            <text x="${l1}" y="${textY}" text-anchor="middle" fill="#000000" font-family="Georgia, 'Times New Roman', serif" font-weight="900" font-size="${fontSize}">${s1}</text>
+            <text x="${r1}" y="${textY}" text-anchor="middle" fill="#000000" font-family="Georgia, 'Times New Roman', serif" font-weight="900" font-size="${fontSize}">${s2}</text>
+            ${item.id === 'vid-e-o-games-half' ? `<text x="${(r1 + b2) / 2}" y="${textY}" text-anchor="middle" fill="#000000" font-family="Georgia, 'Times New Roman', serif" font-weight="900" font-size="${fontSize}">-</text>` : ''}
+            <text x="${b2}" y="${textY}" text-anchor="middle" fill="#000000" font-family="Georgia, 'Times New Roman', serif" font-weight="900" font-size="${fontSize}">${s3}</text>
+            <text x="${b3 - 12}" y="${textY}" text-anchor="start" fill="#000000" font-family="Georgia, 'Times New Roman', serif" font-weight="900" font-size="${fontSize}">${s4}</text>`;
+        } else {
+          // ee-q-q-r: VID-E-O GAMES + Quarter Rest on Beat 4
+          notationAndText = `
+            ${renderBeamedEighthsSvg(l1, r1, noteBaseY, stemTopY)}
+            ${renderQuarterNoteSvg(b2, noteBaseY, stemTopY)}
+            ${renderQuarterNoteSvg(b3, noteBaseY, stemTopY)}
+            ${renderQuarterRestSvg(b4, noteBaseY - 26)}
+            <text x="${l1}" y="${textY}" text-anchor="middle" fill="#000000" font-family="Georgia, 'Times New Roman', serif" font-weight="900" font-size="${fontSize}">${s1}</text>
+            <text x="${r1}" y="${textY}" text-anchor="middle" fill="#000000" font-family="Georgia, 'Times New Roman', serif" font-weight="900" font-size="${fontSize}">${s2}</text>
+            <text x="${(r1 + b2) / 2}" y="${textY}" text-anchor="middle" fill="#000000" font-family="Georgia, 'Times New Roman', serif" font-weight="900" font-size="${fontSize}">-</text>
+            <text x="${b2}" y="${textY}" text-anchor="middle" fill="#000000" font-family="Georgia, 'Times New Roman', serif" font-weight="900" font-size="${fontSize}">${s3}</text>
+            <text x="${b3}" y="${textY}" text-anchor="middle" fill="#000000" font-family="Georgia, 'Times New Roman', serif" font-weight="900" font-size="${fontSize}">${s4}</text>`;
+        }
+      }
+
+      const artW = item.beats === 4 ? 190 : (item.beats === 2 ? 128 : 96);
+      const artH = item.beats === 4 ? 92 : (item.beats === 2 ? 88 : 78);
+      const artX = item.pattern === 'h' ? boxW * 0.68 - artW / 2 : (item.beats === 4 ? boxW * 0.44 - artW / 2 : boxW / 2 - artW / 2);
+      const artY = 4;
+
+      return `
+        <svg x="${artX}" y="${artY}" width="${artW}" height="${artH}" viewBox="0 0 120 84">
+          ${getGiftArtSvg(item.artId)}
+        </svg>
+        ${notationAndText}
+      `;
+    }
+
+    function preloadCardRasters() {
+      GIFT_ITEMS.forEach(item => {
+        if (rasterCardCache[item.id]) return;
+        const w = getSpanWidth(item.beats);
+        const h = 148;
+        const fullSvg = `
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">
+            <rect x="2" y="2" width="${w - 4}" height="${h - 4}" fill="#efe2a4" stroke="#b59d4a" stroke-width="4" />
+            <rect x="6" y="6" width="${w - 12}" height="${h - 12}" fill="none" stroke="#fbf4d4" stroke-width="1.5" />
+            ${buildCardInteriorSvg(item, w, h)}
+          </svg>`;
+        const img = new Image();
+        img.onload = () => {
+          rasterCardCache[item.id] = img;
+        };
+        img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(fullSvg);
+      });
+    }
+
+    // =========================================================================
+    // 5. RENDERING THE UNIFIED 1280x550 SVG STAGE
+    // =========================================================================
+    function escapeXml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderStaticStageDetails() {
+      // 16 Glowing Multicolor Holiday String Lights along Compact Banner Bottom
+      const lightsG = document.getElementById('svgStringLights');
+      if (lightsG) {
+        const bulbColors = ['#ef4444', '#facc15', '#22c55e', '#38bdf8', '#fb923c', '#ec4899'];
+        let html = '';
+        for (let i = 0; i < 16; i++) {
+          const lx = 336 + i * 27.8;
+          const col = bulbColors[i % bulbColors.length];
+          const cls = i % 2 === 0 ? 'bulb-a' : 'bulb-b';
+          html += `
+            <rect x="${lx - 2}" y="53" width="4" height="4" fill="#1e293b" />
+            <ellipse cx="${lx}" cy="61" rx="3.1" ry="4.4" fill="${col}" class="${cls}" />`;
+        }
+        lightsG.innerHTML = html;
+      }
+
+      // Railroad Ties & Gravel Ballast Speckles
+      const ballastG = document.getElementById('svgTrackBallast');
+      if (ballastG) {
+        let html = '';
+        for (let tx = 14; tx < 1280; tx += 52) {
+          html += `<rect x="${tx}" y="465" width="24" height="36" fill="#6b4c3b" />`;
+        }
+        const pebbleCols = ['#d6d3d1', '#9ca3af', '#f5f5f4', '#a8a29e'];
+        for (let px = 8; px < 1280; px += 18) {
+          html += `<circle cx="${px}" cy="474" r="1.5" fill="${pebbleCols[px % 4]}" />`;
+          html += `<circle cx="${px + 7}" cy="493" r="1.4" fill="${pebbleCols[(px + 1) % 4]}" />`;
+        }
+        ballastG.innerHTML = html;
+      }
+    }
+
+    function renderUnifiedStage() {
+      const chutesG = document.getElementById('svgChutesLayer');
+      const cargoG = document.getElementById('svgCargoLayer');
+      const carsG = document.getElementById('svgBoxcarsLayer');
+      if (!chutesG || !cargoG || !carsG) return;
+
+      // 1. Four Riveted Steel Factory Chutes
+      let chutesHtml = '';
+      for (let b = 0; b < 4; b++) {
+        const cx = STAGE_SLOTS[b].center;
+        const shaftW = 152;
+        const leftX = cx - shaftW / 2;
+        const isLit = state.isPlaying && !state.isCountingOff && state.currentBeat === b;
+        const bodyFill = isLit ? '#fde047' : '#8c9096';
+        const bandFill = isLit ? '#fef08a' : '#b5b8bd';
+
+        let rivets = '';
+        for (let r = 0; r < 5; r++) {
+          const rx = leftX + 18 + r * 29;
+          rivets += `<circle cx="${rx}" cy="62" r="4.2" fill="#e2e8f0" stroke="#64748b" stroke-width="1.2" />`;
+        }
+
+        chutesHtml += `
+          <g>
+            <rect x="${leftX}" y="0" width="${shaftW}" height="54" fill="${bodyFill}" stroke="#64748b" stroke-width="1.2" />
+            <rect x="${leftX - 4}" y="54" width="${shaftW + 8}" height="15" fill="${bandFill}" stroke="#64748b" stroke-width="1.4" />
+            ${rivets}
+            <rect x="${leftX}" y="69" width="${shaftW}" height="48" fill="${bodyFill}" stroke="#64748b" stroke-width="1.2" />
+            <text x="${cx}" y="93" text-anchor="middle" fill="#0f172a" font-family="'Trebuchet MS', sans-serif" font-weight="900" font-size="18.5" letter-spacing="0.8">BEAT</text>
+            <text x="${cx}" y="114" text-anchor="middle" fill="#0f172a" font-family="'Trebuchet MS', sans-serif" font-weight="900" font-size="21">${b + 1}</text>
+            <polygon points="${leftX},117 ${leftX + shaftW},117 ${leftX + shaftW + 18},136 ${leftX - 18},136" fill="${bodyFill}" stroke="#64748b" stroke-width="1.3" />
+          </g>`;
+      }
+      chutesG.innerHTML = chutesHtml;
+
+      // 2. Four Crimson-Red Open-Top Boxcars
+      let carsHtml = '';
+      for (let b = 0; b < 4; b++) {
+        const bx = STAGE_SLOTS[b].x;
+        const bw = STAGE_SLOTS[b].w;
+        const bCenter = STAGE_SLOTS[b].center;
+        const isCarActive = state.isPlaying && !state.isCountingOff && state.currentBeat === b;
+        const bounceY = isCarActive ? -3 : 0;
+
+        const couplerHtml = b < 3
+          ? `<g transform="translate(${bx + bw}, 434)">
+               <rect x="0" y="2" width="20" height="6" fill="#374151" />
+               <circle cx="7" cy="5" r="3" fill="none" stroke="#1f2937" stroke-width="1.6" />
+               <circle cx="13" cy="5" r="3" fill="none" stroke="#1f2937" stroke-width="1.6" />
+             </g>`
+          : '';
+
+        carsHtml += `
+          <g class="svg-boxcar" data-car-slot="${b}" transform="translate(0, ${bounceY})" style="cursor: pointer;">
+            ${couplerHtml}
+            <rect x="${bx + 4}" y="348" width="${bw - 8}" height="5" rx="1" fill="#ef4444" stroke="#7f1d1d" stroke-width="1.5" />
+            <rect x="${bx}" y="353" width="${bw}" height="87" fill="#d31924" stroke="${isCarActive ? '#fde047' : '#7f1d1d'}" stroke-width="${isCarActive ? 4 : 2.5}" />
+            <rect x="${bx + 10}" y="361" width="${bw - 20}" height="71" fill="none" stroke="#e5b53a" stroke-width="2.5" />
+            <rect x="${bCenter - 36}" y="385" width="72" height="21" fill="#b8bcc2" stroke="#7b7f85" stroke-width="1.8" />
+
+            <!-- Top-Left Holly Leaves & 3 Red Berries -->
+            <g transform="translate(${bx + 10}, 355)">
+              <path d="M0 0 C-8 -10 -18 -11 -24 -6 C-19 -1 -21 4 -26 9 C-18 11 -14 15 -15 21 C-8 17 -2 11 0 3 Z" fill="#16a34a" stroke="#14532d" stroke-width="1.4" />
+              <path d="M0 0 C-6 -12 -3 -20 3 -24 C5 -17 11 -16 17 -19 C14 -11 18 -6 22 -2 C13 -1 7 1 0 3 Z" fill="#22c55e" stroke="#14532d" stroke-width="1.4" />
+              <circle cx="-1" cy="-2" r="4.5" fill="#dc2626" />
+              <circle cx="-5.5" cy="4.5" r="4.2" fill="#ef4444" />
+              <circle cx="4" cy="4" r="4.2" fill="#b91c1c" />
+            </g>
+
+            <!-- Top-Right Holly Leaves & 3 Red Berries -->
+            <g transform="translate(${bx + bw - 10}, 355)">
+              <path d="M0 0 C8 -10 18 -11 24 -6 C19 -1 21 4 26 9 C18 11 14 15 15 21 C8 17 2 11 0 3 Z" fill="#16a34a" stroke="#14532d" stroke-width="1.4" />
+              <path d="M0 0 C6 -12 3 -20 -3 -24 C-5 -17 -11 -16 -17 -19 C-14 -11 -18 -6 -22 -2 C-13 -1 -7 1 0 3 Z" fill="#22c55e" stroke="#14532d" stroke-width="1.4" />
+              <circle cx="1" cy="-2" r="4.5" fill="#dc2626" />
+              <circle cx="-4" cy="4" r="4.2" fill="#ef4444" />
+              <circle cx="5.5" cy="4.5" r="4.2" fill="#b91c1c" />
+            </g>
+
+            <rect x="${bx - 3}" y="440" width="${bw + 6}" height="10" rx="2" fill="#374151" stroke="#0f172a" stroke-width="1.6" />
+
+            <!-- Three Red-and-White Spoked Wheels Resting on Steel Rail -->
+            <g>
+              <circle cx="${bx + 32}" cy="446" r="14" fill="#ffffff" stroke="#1e293b" stroke-width="3.2" />
+              <circle cx="${bx + 32}" cy="446" r="9" fill="#d31924" />
+              <circle cx="${bx + 32}" cy="446" r="3.2" fill="#ffffff" />
+
+              <circle cx="${bCenter}" cy="446" r="14" fill="#ffffff" stroke="#1e293b" stroke-width="3.2" />
+              <circle cx="${bCenter}" cy="446" r="9" fill="#d31924" />
+              <circle cx="${bCenter}" cy="446" r="3.2" fill="#ffffff" />
+
+              <circle cx="${bx + bw - 32}" cy="446" r="14" fill="#ffffff" stroke="#1e293b" stroke-width="3.2" />
+              <circle cx="${bx + bw - 32}" cy="446" r="9" fill="#d31924" />
+              <circle cx="${bx + bw - 32}" cy="446" r="3.2" fill="#ffffff" />
+            </g>
+          </g>`;
+      }
+      carsG.innerHTML = carsHtml;
+
+      // 3. Student Directions in Gray Zone + Loaded Boxes Dropped Down ONTO THE TOP OF THE TRAIN CARS!
+      const hasAnyGift = state.slots.some(s => s !== null);
+      let cargoHtml = '';
+
+      if (!hasAnyGift) {
+        cargoHtml += `
+          <g pointer-events="none">
+            <text x="134" y="163" fill="#0f172a" font-family="'Trebuchet MS', 'Segoe UI', sans-serif" font-weight="800" font-size="16">
+              <tspan x="134" dy="0">Welcome to Santa's Holiday Shipping!  Help Santa and his elves decide</tspan>
+              <tspan x="134" dy="20">which gifts to ship out to stores this holiday season.  Choose boxes filled</tspan>
+              <tspan x="134" dy="20">with gifts to load the train and create a one measure rhythm pattern in a</tspan>
+              <tspan x="134" dy="20">meter of 4.  Make sure you have all four beats covered.  Practice your</tspan>
+              <tspan x="134" dy="20">pattern then record it for your teacher repeating your pattern four times.</tspan>
+            </text>
+
+            <g stroke="#0f172a" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M 344 270 H 288 M 298 263 L 286 270 L 298 277" />
+              <path d="M 418 276 H 394 Q 384 276 384 266 V 256 M 377 264 L 384 254 L 391 264" />
+              <path d="M 674 276 H 698 Q 708 276 708 266 V 256 M 701 264 L 708 254 L 715 264" />
+              <path d="M 748 270 H 804 M 794 263 L 806 270 L 794 277" />
+            </g>
+            <text x="546" y="276" text-anchor="middle" fill="#0f172a" font-family="'Trebuchet MS', sans-serif" font-weight="900" font-size="18.5">
+              Place Boxes Here
+            </text>
+          </g>`;
+      }
+
+      let idx = 0;
+      while (idx < 4) {
+        const slotEntry = state.slots[idx];
+        const gift = slotEntry ? slotEntry.gift : null;
+        const span = slotEntry ? slotEntry.span : 1;
+        const sx = STAGE_SLOTS[idx].x;
+        const sw = getSpanWidth(span);
+
+        let isActiveGlow = false;
+        let isSelected = false;
+        for (let b = idx; b < idx + span; b++) {
+          if (state.isPlaying && !state.isCountingOff && state.currentBeat === b) isActiveGlow = true;
+          if (state.selectedSlot === b) isSelected = true;
+        }
+
+        if (gift) {
+          // Box sits right on top of the crimson train car (y=210..358, bottom overlapping car top rim y=348..358)
+          const boxY = 210;
+          const boxH = 148;
+          const dropClass = state.lastAnimatedSlot === idx ? 'chute-drop-anim' : '';
+          cargoHtml += `
+            <g class="svg-drop-slot ${dropClass}" data-slot="${idx}" style="cursor: pointer;">
+              <rect x="${sx + 4}" y="${boxY + boxH - 2}" width="${sw - 8}" height="6" rx="2" fill="rgba(15, 23, 42, 0.35)" />
+              <rect x="${sx}" y="${boxY}" width="${sw}" height="${boxH}" fill="#efe2a4" stroke="${isActiveGlow ? '#fde047' : '#b59d4a'}" stroke-width="${isActiveGlow ? 5 : 4}" />
+              <rect x="${sx + 4}" y="${boxY + 4}" width="${sw - 8}" height="${boxH - 8}" fill="none" stroke="#fbf4d4" stroke-width="1.5" />
+              <svg x="${sx}" y="${boxY}" width="${sw}" height="${boxH}" viewBox="0 0 ${sw} ${boxH}">
+                ${buildCardInteriorSvg(gift, sw, boxH)}
+              </svg>
+              <g class="svg-clear-btn" data-clear-slot="${idx}" transform="translate(${sx + sw - 15}, ${boxY + 15})" style="cursor: pointer;">
+                <circle cx="0" cy="0" r="11" fill="#d31924" stroke="#ffffff" stroke-width="2" />
+                <text x="0" y="4" text-anchor="middle" fill="#ffffff" font-family="'Trebuchet MS', sans-serif" font-weight="900" font-size="14">×</text>
+              </g>
+            </g>`;
+        } else {
+          const dropY = 144;
+          const dropH = 202;
+          const strokeCol = isSelected && hasAnyGift ? '#facc15' : (hasAnyGift ? '#64748b' : 'transparent');
+          const fillCol = isSelected && hasAnyGift ? 'rgba(254, 249, 195, 0.45)' : 'rgba(255, 255, 255, 0.01)';
+          cargoHtml += `
+            <g class="svg-drop-slot" data-slot="${idx}" style="cursor: pointer;">
+              <rect x="${sx}" y="${dropY}" width="${sw}" height="${dropH}" rx="6" fill="${fillCol}" stroke="${strokeCol}" stroke-width="2.5" stroke-dasharray="${hasAnyGift ? '6 4' : 'none'}" />
+              ${hasAnyGift ? `<text x="${sx + sw / 2}" y="${dropY + 108}" text-anchor="middle" fill="#475569" font-family="'Trebuchet MS', sans-serif" font-weight="800" font-size="14">Beat ${idx + 1} (Drop / Tap)</text>` : ''}
+            </g>`;
+        }
+
+        idx += span;
+      }
+
+      cargoG.innerHTML = cargoHtml;
+      state.lastAnimatedSlot = -1;
+
+      bindStageDropAndClickEvents();
+    }
+
+    function bindStageDropAndClickEvents() {
+      document.querySelectorAll('.svg-clear-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const idx = Number(btn.getAttribute('data-clear-slot'));
+          clearTrainSlot(idx);
+        });
+      });
+
+      const handleSlotInteract = (idx) => {
+        state.selectedSlot = idx;
+        renderUnifiedStage();
+        const entry = state.slots[idx];
+        if (entry && entry.gift) {
+          previewGiftRhythm(entry.gift);
+          showToast(`Beat ${idx + 1}: ${entry.gift.label}`, '🎵');
+        } else {
+          showToast(`Beat ${idx + 1} selected! Tap or drag a gift box below to drop it onto Car ${idx + 1}.`, '🚂');
+        }
+      };
+
+      document.querySelectorAll('.svg-drop-slot').forEach(el => {
+        const idx = Number(el.getAttribute('data-slot'));
+        el.addEventListener('dragover', e => e.preventDefault());
+        el.addEventListener('drop', e => {
+          e.preventDefault();
+          const giftId = e.dataTransfer.getData('text/plain') || state.draggedGiftId;
+          if (giftId) placeGiftInSlot(idx, giftId);
+        });
+        el.addEventListener('click', () => handleSlotInteract(idx));
+      });
+
+      document.querySelectorAll('.svg-boxcar').forEach(el => {
+        const idx = Number(el.getAttribute('data-car-slot'));
+        el.addEventListener('dragover', e => e.preventDefault());
+        el.addEventListener('drop', e => {
+          e.preventDefault();
+          const giftId = e.dataTransfer.getData('text/plain') || state.draggedGiftId;
+          if (giftId) placeGiftInSlot(idx, giftId);
+        });
+        el.addEventListener('click', () => handleSlotInteract(idx));
+      });
+    }
+
+    // =========================================================================
+    // 6. GOLDEN-PARCHMENT GIFT & RHYTHM BOX MENU RENDERING (ALL 53 CARDS)
+    // =========================================================================
+    function renderGiftMenu() {
+      const grid = document.getElementById('giftGrid');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      const filtered = GIFT_ITEMS.filter(item => {
+        if (state.filter === 'all') return true;
+        return item.group === state.filter;
+      });
+
+      filtered.forEach(item => {
+        const card = document.createElement('div');
+        const spanClass = item.beats === 4 ? 'span-4' : (item.beats === 2 ? 'span-2' : '');
+        card.className = `parchment-card ${spanClass}`;
+        card.draggable = true;
+
+        const svgW = item.beats === 4 ? 720 : (item.beats === 2 ? 360 : 180);
+        const svgH = 156;
+        const badge = item.beats > 1
+          ? `<span class="beat-badge">${item.beats} BEATS</span>`
+          : '';
+
+        card.innerHTML = `
+          ${badge}
+          <svg class="card-svg-full" viewBox="0 0 ${svgW} ${svgH}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+            ${buildCardInteriorSvg(item, svgW, svgH)}
+          </svg>
+        `;
+
+        card.addEventListener('dragstart', e => {
+          state.draggedGiftId = item.id;
+          e.dataTransfer.setData('text/plain', item.id);
+          e.dataTransfer.effectAllowed = 'copy';
+        });
+        card.addEventListener('dragend', () => {
+          state.draggedGiftId = null;
+        });
+        card.addEventListener('click', () => {
+          previewGiftRhythm(item);
+          placeGiftInSlot(state.selectedSlot, item.id);
+        });
+
+        grid.appendChild(card);
+      });
+    }
+
+    function setGiftFilter(filterKey) {
+      state.filter = filterKey;
+      document.querySelectorAll('.filter-pill').forEach(btn => btn.classList.remove('active'));
+      const activeBtn = document.getElementById('filter-' + filterKey);
+      if (activeBtn) activeBtn.classList.add('active');
+      renderGiftMenu();
+    }
+
+    function clearSpanAt(slotIdx) {
+      const existing = state.slots[slotIdx];
+      if (!existing) return;
+      for (let k = existing.startSlot; k < existing.startSlot + existing.span; k++) {
+        if (k >= 0 && k < 4) state.slots[k] = null;
+      }
+    }
+
+    function placeGiftInSlot(slotIdx, giftId) {
+      const gift = GIFT_ITEMS.find(g => g.id === giftId);
+      if (!gift) return;
+
+      let start = slotIdx;
+      if (start + gift.beats > 4) {
+        start = Math.max(0, 4 - gift.beats);
+      }
+
+      for (let k = start; k < start + gift.beats; k++) {
+        clearSpanAt(k);
+      }
+
+      for (let k = start; k < start + gift.beats; k++) {
+        state.slots[k] = {
+          gift,
+          startSlot: start,
+          span: gift.beats
+        };
+      }
+
+      state.lastAnimatedSlot = start;
+
+      const nextEmpty = state.slots.findIndex((s, i) => i >= start + gift.beats && s === null);
+      if (nextEmpty !== -1) {
+        state.selectedSlot = nextEmpty;
+      } else {
+        const anyEmpty = state.slots.findIndex(s => s === null);
+        state.selectedSlot = anyEmpty !== -1 ? anyEmpty : (start + gift.beats) % 4;
+      }
+
+      renderUnifiedStage();
+
+      const totalFilled = state.slots.filter(Boolean).length;
+      if (totalFilled === 4) {
+        showToast('All 4 beats covered! Press "Play (4x Repeat)" or "Record Performance Video"!', '🎉');
+      } else {
+        const beatText = gift.beats > 1 ? `Cars ${start + 1}–${start + gift.beats}` : `Car ${start + 1}`;
+        showToast(`Dropped ${gift.label} down the chute onto ${beatText}!`, '🎁');
+      }
+    }
+
+    function clearTrainSlot(slotIdx) {
+      clearSpanAt(slotIdx);
+      state.selectedSlot = slotIdx;
+      renderUnifiedStage();
+      showToast(`Removed box from Beat ${slotIdx + 1}.`, '🧹');
+    }
+
+    function clearAllSlots() {
+      state.slots = [null, null, null, null];
+      state.selectedSlot = 0;
+      renderUnifiedStage();
+      showToast('All train cars cleared!', '🚂');
+    }
+
+    function fillRandomRhythm() {
+      state.slots = [null, null, null, null];
+      let cursor = 0;
+      while (cursor < 4) {
+        const remaining = 4 - cursor;
+        const candidates = GIFT_ITEMS.filter(g => g.beats <= remaining);
+        const pick = candidates[Math.floor(Math.random() * candidates.length)];
+        for (let k = cursor; k < cursor + pick.beats; k++) {
+          state.slots[k] = { gift: pick, startSlot: cursor, span: pick.beats };
+        }
+        cursor += pick.beats;
+      }
+      state.selectedSlot = 0;
+      state.lastAnimatedSlot = 0;
+      renderUnifiedStage();
+      showToast('Dropped a random 4-beat rhythm pattern onto the train cars!', '🎲');
+    }
+
+    // =========================================================================
+    // 7. WEB AUDIO STUDIO + 4-BEAT COUNT-OFF + 4-MEASURE REPEAT PLAYBACK
+    // =========================================================================
+    function ensureAudioContext() {
+      if (!state.audioCtx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        state.audioCtx = new AudioCtx();
+        state.masterGain = state.audioCtx.createGain();
+        state.masterGain.gain.value = 0.85;
+        state.masterGain.connect(state.audioCtx.destination);
+      }
+      if (state.audioCtx.state === 'suspended') {
+        state.audioCtx.resume();
+      }
+      return state.audioCtx;
+    }
+
+    const FREQS = {
+      C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.00, A3: 220.00, B3: 246.94,
+      C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88,
+      C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00
+    };
+
+    const BACKING_TRACKS = {
+      jingle: {
+        melody: ['E5', null, 'E5', null, 'E5', null, null, null, 'E5', null, 'E5', null, 'E5', null, null, null],
+        bass:   ['C3', null, 'G3', null, 'C3', null, 'G3', null, 'C3', null, 'G3', null, 'C3', null, 'G3', null],
+        chords: [['C4','E4','G4'], null, null, null, ['C4','E4','G4'], null, null, null, ['C4','E4','G4'], null, null, null, ['G3','B3','D4'], null, null, null]
+      },
+      housetop: {
+        melody: ['G5', null, 'G5', 'A5', 'G5', null, 'E5', null, 'C5', null, 'E5', null, 'G5', null, null, null],
+        bass:   ['C3', null, 'G3', null, 'C3', null, 'G3', null, 'F3', null, 'C3', null, 'G3', null, 'D3', null],
+        chords: [['C4','E4','G4'], null, null, null, ['C4','E4','G4'], null, null, null, ['F3','A3','C4'], null, null, null, ['G3','B3','D4'], null, null, null]
+      },
+      deck: {
+        melody: ['G5', null, null, 'F5', 'E5', null, 'D5', null, 'C5', null, 'D5', null, 'E5', null, 'C5', null],
+        bass:   ['C3', null, 'E3', null, 'G3', null, 'E3', null, 'F3', null, 'G3', null, 'C3', null, 'G3', null],
+        chords: [['C4','E4','G4'], null, null, null, ['G3','B3','D4'], null, null, null, ['F3','A3','C4'], null, ['G3','B3','D4'], null, ['C4','E4','G4'], null, null, null]
+      },
+      march: {
+        melody: ['C5', null, 'E5', null, 'G5', null, 'E5', null, 'F5', null, 'D5', null, 'G5', null, 'C5', null],
+        bass:   ['C3', null, 'G3', null, 'C3', null, 'G3', null, 'F3', null, 'G3', null, 'C3', null, 'G3', null],
+        chords: [['C4','E4','G4'], null, ['C4','E4','G4'], null, ['C4','E4','G4'], null, ['C4','E4','G4'], null, ['F3','A3','C4'], null, ['G3','B3','D4'], null, ['C4','E4','G4'], null, null, null]
+      },
+      wish: {
+        melody: ['D5', null, 'G5', null, 'G5', 'A5', 'G5', 'F5', 'E5', null, 'E5', null, 'E5', null, null, null],
+        bass:   ['G3', null, 'D3', null, 'G3', null, 'D3', null, 'C3', null, 'G3', null, 'C3', null, 'G3', null],
+        chords: [['G3','B3','D4'], null, null, null, ['G3','B3','D4'], null, null, null, ['C4','E4','G4'], null, null, null, ['C4','E4','G4'], null, null, null]
+      },
+      none: {
+        melody: Array(16).fill(null),
+        bass:   Array(16).fill(null),
+        chords: Array(16).fill(null)
+      }
+    };
+
+    function playBellTone(note, time, dur = 0.28, vol = 0.2) {
+      if (!note || !FREQS[note]) return;
+      const ctx = ensureAudioContext();
+      const osc = ctx.createOscillator();
+      const overtone = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      overtone.type = 'sine';
+      osc.frequency.setValueAtTime(FREQS[note], time);
+      overtone.frequency.setValueAtTime(FREQS[note] * 2, time);
+      gain.gain.setValueAtTime(0.001, time);
+      gain.gain.linearRampToValueAtTime(vol, time + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+      osc.connect(gain);
+      overtone.connect(gain);
+      gain.connect(state.masterGain);
+      osc.start(time);
+      overtone.start(time);
+      osc.stop(time + dur + 0.02);
+      overtone.stop(time + dur + 0.02);
+    }
+
+    function playBassTone(note, time, dur = 0.25, vol = 0.22) {
+      if (!note || !FREQS[note]) return;
+      const ctx = ensureAudioContext();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(FREQS[note], time);
+      gain.gain.setValueAtTime(0.001, time);
+      gain.gain.linearRampToValueAtTime(vol, time + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+      osc.connect(gain);
+      gain.connect(state.masterGain);
+      osc.start(time);
+      osc.stop(time + dur + 0.02);
+    }
+
+    function playSleighJingle(time, accent = false) {
+      const ctx = ensureAudioContext();
+      const len = Math.floor(ctx.sampleRate * 0.085);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.024));
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(6800, time);
+      filter.Q.value = 3.5;
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(accent ? 0.2 : 0.1, time);
+      gain.gain.exponentialRampToValueAtTime(0.001, time + 0.085);
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(state.masterGain);
+      src.start(time);
+    }
+
+    function playWoodblockClick(time, high = false) {
+      const ctx = ensureAudioContext();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(high ? 1180 : 880, time);
+      gain.gain.setValueAtTime(0.001, time);
+      gain.gain.linearRampToValueAtTime(high ? 0.36 : 0.24, time + 0.005);
+      gain.gain.exponentialRampToValueAtTime(0.001, time + 0.08);
+      osc.connect(gain);
+      gain.connect(state.masterGain);
+      osc.start(time);
+      osc.stop(time + 0.09);
+    }
+
+    function playRhythmPercussion(time, strong = false, sustainDur = 0.15) {
+      const ctx = ensureAudioContext();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(strong ? 523.25 : 440, time);
+      osc.frequency.exponentialRampToValueAtTime(strong ? 261.63 : 220, time + Math.min(0.14, sustainDur));
+      gain.gain.setValueAtTime(0.001, time);
+      gain.gain.linearRampToValueAtTime(0.42, time + 0.006);
+      gain.gain.exponentialRampToValueAtTime(0.001, time + sustainDur);
+      osc.connect(gain);
+      gain.connect(state.masterGain);
+      osc.start(time);
+      osc.stop(time + sustainDur + 0.02);
+    }
+
+    function previewGiftRhythm(gift) {
+      const ctx = ensureAudioContext();
+      const now = ctx.currentTime + 0.02;
+      const beatDur = 60 / state.tempo;
+
+      if (gift.pattern === 'rest') {
+        // Silent quarter rest!
+        return;
+      } else if (gift.pattern === 'h') {
+        playRhythmPercussion(now, true, beatDur * 1.7);
+      } else if (gift.pattern === 'ee') {
+        playRhythmPercussion(now, true);
+        playRhythmPercussion(now + beatDur / 2, false);
+      } else if (gift.pattern === 'ee-q') {
+        playRhythmPercussion(now, true);
+        playRhythmPercussion(now + beatDur / 2, false);
+        playRhythmPercussion(now + beatDur, true);
+      } else if (gift.pattern === 'q-ee') {
+        playRhythmPercussion(now, true);
+        playRhythmPercussion(now + beatDur, true);
+        playRhythmPercussion(now + beatDur * 1.5, false);
+      } else if (gift.pattern === 'ee-ee') {
+        playRhythmPercussion(now, true);
+        playRhythmPercussion(now + beatDur * 0.5, false);
+        playRhythmPercussion(now + beatDur, true);
+        playRhythmPercussion(now + beatDur * 1.5, false);
+      } else if (gift.pattern === 'q-q') {
+        playRhythmPercussion(now, true);
+        playRhythmPercussion(now + beatDur, true);
+      } else if (gift.pattern === 'ee-q-h') {
+        playRhythmPercussion(now, true);
+        playRhythmPercussion(now + beatDur * 0.5, false);
+        playRhythmPercussion(now + beatDur, true);
+        playRhythmPercussion(now + beatDur * 2, true, beatDur * 1.7);
+      } else if (gift.pattern === 'ee-q-q-r') {
+        playRhythmPercussion(now, true);
+        playRhythmPercussion(now + beatDur * 0.5, false);
+        playRhythmPercussion(now + beatDur, true);
+        playRhythmPercussion(now + beatDur * 2, true);
+        // Beat 4 is a silent quarter rest!
+      } else {
+        playRhythmPercussion(now, true);
+      }
+    }
+
+    function getMeasureSubdivisionEvents() {
+      // Returns an array of 8 eighth-note triggers; false = rest or sustained second half-note beat
+      const events = Array(8).fill(false);
+      let b = 0;
+      while (b < 4) {
+        const entry = state.slots[b];
+        if (!entry) {
+          b++;
+          continue;
+        }
+        const pat = entry.gift.pattern;
+        if (pat === 'rest') {
+          // Silent quarter rest
+        } else if (pat === 'h') {
+          events[b * 2] = 'half';
+        } else if (pat === 'ee') {
+          events[b * 2] = 'hit';
+          events[b * 2 + 1] = 'hit';
+        } else if (pat === 'ee-q') {
+          events[b * 2] = 'hit';
+          events[b * 2 + 1] = 'hit';
+          events[(b + 1) * 2] = 'hit';
+        } else if (pat === 'q-ee') {
+          events[b * 2] = 'hit';
+          events[(b + 1) * 2] = 'hit';
+          events[(b + 1) * 2 + 1] = 'hit';
+        } else if (pat === 'ee-ee') {
+          events[b * 2] = 'hit';
+          events[b * 2 + 1] = 'hit';
+          events[(b + 1) * 2] = 'hit';
+          events[(b + 1) * 2 + 1] = 'hit';
+        } else if (pat === 'q-q') {
+          events[b * 2] = 'hit';
+          events[(b + 1) * 2] = 'hit';
+        } else if (pat === 'ee-q-h') {
+          events[0] = 'hit';
+          events[1] = 'hit';
+          events[2] = 'hit';
+          events[4] = 'half';
+        } else if (pat === 'ee-q-q-r') {
+          events[0] = 'hit';
+          events[1] = 'hit';
+          events[2] = 'hit';
+          events[4] = 'hit';
+          // Beat 4 (index 6, 7) stays silent for quarter rest
+        } else {
+          events[b * 2] = 'hit';
+        }
+        b += entry.span;
+      }
+      return events;
+    }
+
+    function scheduleEighthStep(step, time) {
+      const ctx = ensureAudioContext();
+      const beatDur = 60 / state.tempo;
+      const eighthDur = beatDur / 2;
+
+      // Steps 0..7 = 4-Beat Count-Off ("Count-Off 1..4")
+      if (step < 8) {
+        if (step % 2 === 0) {
+          const beatNum = Math.floor(step / 2);
+          playWoodblockClick(time, beatNum === 0);
+          playSleighJingle(time, beatNum === 0);
+
+          const delayMs = Math.max(0, (time - ctx.currentTime) * 1000);
+          const tid = setTimeout(() => {
+            if (!state.isPlaying) return;
+            state.isCountingOff = true;
+            state.countOffBeat = beatNum;
+            state.currentBeat = -1;
+            state.currentRepeat = 0;
+            updatePlaybackUI();
+          }, delayMs);
+          state.pendingTimers.push(tid);
+        }
+        return;
+      }
+
+      // Steps 8..39 = 4 Complete Measure Repetitions ("Play 1 of 4" .. "Play 4 of 4")
+      const repeatIdx = Math.floor((step - 8) / 8) + 1;
+      const measureStep = (step - 8) % 8;
+      const trackStep = (step - 8) % 16;
+      const trackData = BACKING_TRACKS[state.track] || BACKING_TRACKS.jingle;
+
+      if (!state.rhythmOnly) {
+        playSleighJingle(time, measureStep % 2 === 0);
+        if (trackData.melody[trackStep]) {
+          playBellTone(trackData.melody[trackStep], time, eighthDur * 1.4, 0.2);
+        }
+        if (trackData.bass[trackStep]) {
+          playBassTone(trackData.bass[trackStep], time, eighthDur * 1.5, 0.22);
+        }
+        if (trackData.chords[trackStep]) {
+          trackData.chords[trackStep].forEach(n => playBellTone(n, time, eighthDur * 3.6, 0.06));
+        }
+      } else if (measureStep % 2 === 0) {
+        playWoodblockClick(time, measureStep === 0);
+      }
+
+      const subEvents = getMeasureSubdivisionEvents();
+      const ev = subEvents[measureStep];
+      if (ev === 'half') {
+        playRhythmPercussion(time, true, beatDur * 1.7);
+      } else if (ev === 'hit') {
+        playRhythmPercussion(time, measureStep % 2 === 0, 0.15);
+      }
+
+      if (measureStep % 2 === 0) {
+        const beatIdx = Math.floor(measureStep / 2);
+        const delayMs = Math.max(0, (time - ctx.currentTime) * 1000);
+        const tid = setTimeout(() => {
+          if (!state.isPlaying) return;
+          state.isCountingOff = false;
+          state.countOffBeat = -1;
+          state.currentRepeat = repeatIdx;
+          state.currentBeat = beatIdx;
+          updatePlaybackUI();
+        }, delayMs);
+        state.pendingTimers.push(tid);
+      }
+    }
+
+    function schedulerTick() {
+      const ctx = ensureAudioContext();
+      const eighthDur = (60 / state.tempo) / 2;
+      const totalSteps = 8 + state.repeatTotal * 8;
+
+      while (state.nextNoteTime < ctx.currentTime + 0.12) {
+        if (state.stepIndex >= totalSteps) {
+          const endDelay = Math.max(0, (state.nextNoteTime - ctx.currentTime) * 1000);
+          const tid = setTimeout(() => {
+            if (state.isPlaying) stopPlayback(false, true);
+          }, endDelay);
+          state.pendingTimers.push(tid);
+          clearInterval(state.schedulerTimer);
+          state.schedulerTimer = null;
+          return;
+        }
+        scheduleEighthStep(state.stepIndex, state.nextNoteTime);
+        state.nextNoteTime += eighthDur;
+        state.stepIndex++;
+      }
+    }
+
+    function togglePlayback() {
+      if (state.isPlaying) {
+        stopPlayback();
+      } else {
+        startPlayback(false);
+      }
+    }
+
+    function hearRhythmOnly() {
+      if (state.isPlaying) {
+        stopPlayback();
+      } else {
+        startPlayback(true);
+      }
+    }
+
+    function startPlayback(rhythmOnly = false) {
+      const ctx = ensureAudioContext();
+      stopPlayback(true);
+      state.isPlaying = true;
+      state.rhythmOnly = rhythmOnly;
+      state.isCountingOff = true;
+      state.stepIndex = 0;
+      state.nextNoteTime = ctx.currentTime + 0.05;
+
+      const svg = document.getElementById('unifiedStageSvg');
+      if (svg) svg.classList.add('stage-playing');
+
+      const btn = document.getElementById('playStopBtn');
+      const icon = document.getElementById('playBtnIcon');
+      const txt = document.getElementById('playBtnText');
+      if (btn) btn.classList.add('playing');
+      if (icon) icon.textContent = '⏹';
+      if (txt) txt.textContent = 'Stop';
+
+      schedulerTick();
+      state.schedulerTimer = setInterval(schedulerTick, 25);
+    }
+
+    function stopPlayback(silent = false, completed = false) {
+      state.isPlaying = false;
+      state.isCountingOff = false;
+      state.rhythmOnly = false;
+      state.currentBeat = -1;
+      state.countOffBeat = -1;
+      state.currentRepeat = 0;
+
+      if (state.schedulerTimer) {
+        clearInterval(state.schedulerTimer);
+        state.schedulerTimer = null;
+      }
+      if (state.pendingTimers.length > 0) {
+        state.pendingTimers.forEach(t => clearTimeout(t));
+        state.pendingTimers = [];
+      }
+
+      const svg = document.getElementById('unifiedStageSvg');
+      if (svg) svg.classList.remove('stage-playing');
+
+      const btn = document.getElementById('playStopBtn');
+      const icon = document.getElementById('playBtnIcon');
+      const txt = document.getElementById('playBtnText');
+      if (btn) btn.classList.remove('playing');
+      if (icon) icon.textContent = '▶';
+      if (txt) txt.textContent = 'Play (4x Repeat)';
+
+      if (!silent) {
+        updatePlaybackUI();
+        if (completed) {
+          showToast('Finished Play 4 of 4! Great performance!', '🎉');
+        }
+      }
+    }
+
+    function updatePlaybackUI() {
+      const pill = document.getElementById('stageStatusPill');
+      const label = document.getElementById('stageStatusLabel');
+      const val = document.getElementById('stageStatusVal');
+
+      if (state.isCountingOff && state.countOffBeat >= 0) {
+        if (pill) pill.classList.add('active');
+        if (label) label.textContent = 'Count-Off:';
+        if (val) val.textContent = `${state.countOffBeat + 1} of 4`;
+      } else if (state.isPlaying && state.currentBeat >= 0) {
+        if (pill) pill.classList.add('active');
+        if (label) label.textContent = `Play ${state.currentRepeat} of ${state.repeatTotal} •`;
+        if (val) val.textContent = `Beat ${state.currentBeat + 1}`;
+      } else {
+        if (pill) pill.classList.remove('active');
+      }
+
+      renderUnifiedStage();
+    }
+
+    // =========================================================================
+    // 8. 1280x720 (16:9) PERFORMANCE VIDEO RECORDER
+    // =========================================================================
+    function openRecorderModal() {
+      document.getElementById('recorderModal').classList.add('open');
+      initCameraStream();
+    }
+
+    function closeRecorderModal() {
+      if (state.isRecording) stopPerformanceRecording();
+      document.getElementById('recorderModal').classList.remove('open');
+    }
+
+    function resetRecordedResult() {
+      document.getElementById('resultSection').classList.remove('visible');
+    }
+
+    function togglePerformanceRecording() {
+      if (state.isRecording) {
+        stopPerformanceRecording();
+      } else {
+        startPerformanceRecording();
+      }
+    }
+
+    async function initCameraStream() {
+      const overlay = document.getElementById('camFallbackOverlay');
+      const statusTxt = document.getElementById('camStatusText');
+      const vid = document.getElementById('setupCameraVideo');
+
+      try {
+        if (state.cameraStream) {
+          state.cameraStream.getTracks().forEach(t => t.stop());
+        }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          throw new Error('MediaDevices unavailable');
+        }
+        let stream = null;
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } },
+            audio: { echoCancellation: true, noiseSuppression: true }
+          });
+        } catch (err) {
+          stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+        }
+        state.cameraStream = stream;
+        vid.srcObject = stream;
+        await vid.play().catch(() => {});
+        if (overlay) overlay.classList.add('hidden');
+        return stream;
+      } catch (err) {
+        if (overlay) overlay.classList.remove('hidden');
+        if (statusTxt) {
+          statusTxt.textContent = 'Camera unavailable — recording stage, Santa helper & music!';
+        }
+        return null;
+      }
+    }
+
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      const rad = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + rad, y);
+      ctx.arcTo(x + w, y, x + w, y + h, rad);
+      ctx.arcTo(x + w, y + h, x, y + h, rad);
+      ctx.arcTo(x, y + h, x, y, rad);
+      ctx.arcTo(x, y, x + w, y, rad);
+      ctx.closePath();
+    }
+
+    function renderCompositeVideoFrame(ctx, canvas, setupVid) {
+      const W = canvas.width;
+      const H = canvas.height;
+      const nowSec = performance.now() / 1000;
+
+      ctx.fillStyle = '#eef0f3';
+      ctx.fillRect(0, 0, W, H);
+
+      // Top-Left: Student Webcam Window
+      const camX = 24, camY = 16, camW = 480, camH = 270;
+      drawRoundRect(ctx, camX - 4, camY - 4, camW + 8, camH + 8, 16);
+      ctx.fillStyle = '#d31924';
+      ctx.fill();
+
+      ctx.save();
+      drawRoundRect(ctx, camX, camY, camW, camH, 12);
+      ctx.clip();
+
+      if (setupVid && setupVid.readyState >= 2 && setupVid.videoWidth > 0) {
+        const vw = setupVid.videoWidth, vh = setupVid.videoHeight;
+        const targetRatio = camW / camH, vidRatio = vw / vh;
+        let sx = 0, sy = 0, sw = vw, sh = vh;
+        if (vidRatio > targetRatio) {
+          sw = vh * targetRatio;
+          sx = (vw - sw) / 2;
+        } else {
+          sh = vw / targetRatio;
+          sy = (vh - sh) / 2;
+        }
+        ctx.translate(camX + camW, camY);
+        ctx.scale(-1, 1);
+        ctx.drawImage(setupVid, sx, sy, sw, sh, 0, 0, camW, camH);
+      } else {
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(camX, camY, camW, camH);
+        const bob = Math.sin(nowSec * 4) * 6;
+        ctx.fillStyle = '#fed7aa';
+        ctx.beginPath();
+        ctx.arc(camX + camW / 2, camY + 125 + bob, 36, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#d31924';
+        ctx.beginPath();
+        ctx.moveTo(camX + camW / 2 - 38, camY + 106 + bob);
+        ctx.lineTo(camX + camW / 2, camY + 58 + bob);
+        ctx.lineTo(camX + camW / 2 + 38, camY + 106 + bob);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 20px "Trebuchet MS", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('🎅 Santa Helper Performance', camX + camW / 2, camY + 205);
+      }
+      ctx.restore();
+
+      // Live Repeat / Count-Off Badge over Webcam Corner
+      drawRoundRect(ctx, camX + 12, camY + camH - 38, 260, 28, 8);
+      ctx.fillStyle = state.isCountingOff ? '#f59e0b' : '#d31924';
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 14px "Trebuchet MS", sans-serif';
+      ctx.textAlign = 'center';
+      let badgeText = `READY • ${state.tempo} BPM • 4/4`;
+      if (state.isCountingOff) {
+        badgeText = `COUNT-OFF: ${state.countOffBeat + 1} OF 4`;
+      } else if (state.currentBeat >= 0) {
+        badgeText = `PLAY ${state.currentRepeat} OF ${state.repeatTotal} • BEAT ${state.currentBeat + 1}`;
+      }
+      ctx.fillText(badgeText, camX + 142, camY + camH - 19);
+
+      // Top-Right: Title Banner & Student Info Panel
+      const infoX = 528, infoW = W - infoX - 24;
+      drawRoundRect(ctx, infoX, 16, infoW, 64, 16);
+      ctx.fillStyle = '#d31924';
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 28px "Trebuchet MS", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText("SANTA'S HOLIDAY SHIPPING", infoX + infoW / 2, 57);
+
+      drawRoundRect(ctx, infoX, 92, infoW, 194, 12);
+      ctx.fillStyle = '#cfd2d6';
+      ctx.fill();
+
+      const studentName = (document.getElementById('studentNameInput')?.value || '').trim();
+      const trackEl = document.getElementById('trackSelect');
+      const trackName = trackEl ? trackEl.options[trackEl.selectedIndex].text : 'Jingle Bells Groove';
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '900 22px "Trebuchet MS", sans-serif';
+      ctx.fillText(studentName ? `Performer: ${studentName}` : 'Student Rhythm Performance', infoX + 24, 138);
+      ctx.font = '800 17px "Trebuchet MS", sans-serif';
+      ctx.fillText(`Tempo: ${state.tempo} BPM  •  Meter of 4  •  Repeat 4x`, infoX + 24, 172);
+      ctx.fillText(`🎶 Backing Track: ${trackName}`, infoX + 24, 206);
+      ctx.fillText('Loaded Rhythm Boxes + Santa Holiday Train', infoX + 24, 240);
+
+      // Bottom Half: Railroad Track, 4 Boxcars & Loaded Boxes Seated on Top of Cars
+      const trackY = 678;
+      ctx.fillStyle = '#9ca3af';
+      ctx.fillRect(0, trackY - 5, W, 5);
+      ctx.fillStyle = '#4a3b35';
+      ctx.fillRect(0, trackY, W, 26);
+      ctx.fillStyle = '#dcd7c9';
+      ctx.fillRect(0, trackY + 26, W, H - (trackY + 26));
+
+      ctx.fillStyle = '#cfd2d6';
+      ctx.fillRect(110, 344, 872, 132);
+
+      // Green Pine Tree + Line-Free 4/4 Meter Signature in Front of Tree
+      ctx.fillStyle = '#15803d';
+      ctx.beginPath();
+      ctx.moveTo(54, 440);
+      ctx.lineTo(14, 646);
+      ctx.lineTo(94, 646);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.font = 'italic 900 42px Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 4;
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeText('4', 54, 535);
+      ctx.fillText('4', 54, 535);
+      ctx.strokeText('4', 54, 578);
+      ctx.fillText('4', 54, 578);
+
+      let slotIdx = 0;
+      while (slotIdx < 4) {
+        const entry = state.slots[slotIdx];
+        const gift = entry ? entry.gift : null;
+        const span = entry ? entry.span : 1;
+
+        for (let b = slotIdx; b < slotIdx + span; b++) {
+          const cx = STAGE_SLOTS[b].center;
+          const isLit = state.isPlaying && !state.isCountingOff && state.currentBeat === b;
+          ctx.fillStyle = isLit ? '#fde047' : '#8c9096';
+          ctx.fillRect(cx - 68, 296, 136, 38);
+          ctx.fillStyle = '#0f172a';
+          ctx.font = '900 15px "Trebuchet MS", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(`BEAT ${b + 1}`, cx, 320);
+
+          const bx = STAGE_SLOTS[b].x;
+          const bw = STAGE_SLOTS[b].w;
+          const bCenter = STAGE_SLOTS[b].center;
+
+          ctx.fillStyle = '#d31924';
+          ctx.fillRect(bx, 548, bw, 100);
+          ctx.strokeStyle = isLit ? '#fde047' : '#7f1d1d';
+          ctx.lineWidth = isLit ? 4 : 2.5;
+          ctx.strokeRect(bx, 548, bw, 100);
+
+          ctx.strokeStyle = '#e5b53a';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(bx + 8, 556, bw - 16, 84);
+
+          ctx.fillStyle = '#374151';
+          ctx.fillRect(bx - 2, 648, bw + 4, 10);
+
+          [bx + 32, bCenter, bx + bw - 32].forEach(wx => {
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(wx, trackY - 14, 13, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#d31924';
+            ctx.beginPath();
+            ctx.arc(wx, trackY - 14, 8, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        }
+
+        const sx = STAGE_SLOTS[slotIdx].x;
+        const sw = getSpanWidth(span);
+        const isGlow = state.isPlaying && !state.isCountingOff && state.currentBeat >= slotIdx && state.currentBeat < slotIdx + span;
+
+        if (gift) {
+          const cachedImg = rasterCardCache[gift.id];
+          if (cachedImg && cachedImg.complete) {
+            ctx.drawImage(cachedImg, sx, 414, sw, 140);
+          } else {
+            ctx.fillStyle = '#efe2a4';
+            ctx.fillRect(sx, 414, sw, 140);
+            ctx.fillStyle = '#000000';
+            ctx.font = '900 16px Georgia, serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(gift.label, sx + sw / 2, 542);
+          }
+          if (isGlow) {
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = 4;
+            ctx.strokeRect(sx, 414, sw, 140);
+          }
+        }
+
+        slotIdx += span;
+      }
+
+      // Tender + Locomotive on Right
+      const lx = 1045;
+      ctx.fillStyle = '#d31924';
+      ctx.fillRect(988, 568, 52, 80);
+      ctx.fillStyle = '#d31924';
+      ctx.fillRect(lx, 490, 115, 158);
+      ctx.fillStyle = '#7f1d1d';
+      ctx.fillRect(lx + 16, 504, 82, 64);
+      ctx.fillStyle = '#fed7aa';
+      ctx.beginPath();
+      ctx.arc(lx + 57, 526, 13, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(lx + 57, 528, 13, 0, Math.PI);
+      ctx.fill();
+
+      ctx.fillStyle = '#d31924';
+      ctx.fillRect(lx + 115, 544, 102, 104);
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(lx + 178, 474, 24, 70);
+      ctx.fillRect(lx - 2, 648, 222, 12);
+
+      [30, 82, 138, 185].forEach((wx, idx) => {
+        const r = idx < 2 ? 14 : 12;
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(lx + wx, trackY - r - 2, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#d31924';
+        ctx.beginPath();
+        ctx.arc(lx + wx, trackY - r - 2, r * 0.65, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    async function startPerformanceRecording() {
+      if (state.isRecording) return;
+      ensureAudioContext();
+      preloadCardRasters();
+
+      if (!state.cameraStream) {
+        await initCameraStream();
+      }
+
+      const setupVid = document.getElementById('setupCameraVideo');
+      const canvas = document.getElementById('recordingCanvas');
+      const ctx = canvas.getContext('2d');
+
+      state.isRecording = true;
+      state.recordedChunks = [];
+      state.recStartTime = Date.now();
+
+      const startBtn = document.getElementById('mainStartRecBtn');
+      const livePill = document.getElementById('liveRecPill');
+      const recTimer = document.getElementById('recTimerLabel');
+      const headerDot = document.getElementById('recDot');
+      const headerTxt = document.getElementById('recordBtnText');
+
+      if (startBtn) startBtn.textContent = '⏹ Stop & Save Video';
+      if (livePill) livePill.classList.add('active');
+      if (headerDot) headerDot.classList.add('pulse');
+      if (headerTxt) headerTxt.textContent = 'Recording...';
+
+      renderCompositeVideoFrame(ctx, canvas, setupVid);
+      state.compositorInterval = setInterval(() => {
+        if (state.isRecording) renderCompositeVideoFrame(ctx, canvas, setupVid);
+      }, 1000 / 30);
+
+      const canvasStream = canvas.captureStream(30);
+      const mixedAudioDest = state.audioCtx.createMediaStreamDestination();
+      if (state.masterGain) state.masterGain.connect(mixedAudioDest);
+
+      if (state.cameraStream && state.cameraStream.getAudioTracks().length > 0) {
+        const micSrc = state.audioCtx.createMediaStreamSource(state.cameraStream);
+        const micGain = state.audioCtx.createGain();
+        micGain.gain.value = 1.15;
+        micSrc.connect(micGain);
+        micGain.connect(mixedAudioDest);
+      }
+
+      const combinedStream = new MediaStream([
+        ...canvasStream.getVideoTracks(),
+        ...mixedAudioDest.stream.getAudioTracks()
+      ]);
+
+      let mimeType = '';
+      let ext = 'webm';
+      if (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported) {
+        if (MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus')) {
+          mimeType = 'video/webm;codecs=vp9,opus';
+        } else if (MediaRecorder.isTypeSupported('video/webm')) {
+          mimeType = 'video/webm';
+        } else if (MediaRecorder.isTypeSupported('video/mp4')) {
+          mimeType = 'video/mp4';
+          ext = 'mp4';
+        }
+      }
+      state.recordedExt = ext;
+
+      try {
+        state.mediaRecorder = mimeType
+          ? new MediaRecorder(combinedStream, { mimeType, videoBitsPerSecond: 2500000 })
+          : new MediaRecorder(combinedStream);
+      } catch (e) {
+        state.mediaRecorder = new MediaRecorder(combinedStream);
+      }
+
+      state.mediaRecorder.ondataavailable = e => {
+        if (e.data && e.data.size > 0) state.recordedChunks.push(e.data);
+      };
+
+      state.mediaRecorder.onstop = () => {
+        const blob = new Blob(state.recordedChunks, { type: mimeType || 'video/webm' });
+        if (state.recordedBlobUrl) URL.revokeObjectURL(state.recordedBlobUrl);
+        state.recordedBlobUrl = URL.createObjectURL(blob);
+
+        const resVid = document.getElementById('recordedResultVideo');
+        resVid.src = state.recordedBlobUrl;
+        resVid.load();
+
+        const dlLink = document.getElementById('downloadVideoLink');
+        dlLink.href = state.recordedBlobUrl;
+        const safeName = (document.getElementById('studentNameInput')?.value || 'student')
+          .trim().toLowerCase().replace(/[^a-z0-9]+/g, '-');
+        dlLink.download = `santas-holiday-rhythm-${safeName}.${state.recordedExt}`;
+
+        document.getElementById('resultSection').classList.add('visible');
+        showToast('Performance video ready to download!', '🎬');
+      };
+
+      state.mediaRecorder.start(250);
+
+      state.recTimerInterval = setInterval(() => {
+        const secsTotal = Math.floor((Date.now() - state.recStartTime) / 1000);
+        const mm = String(Math.floor(secsTotal / 60)).padStart(2, '0');
+        const ss = String(secsTotal % 60).padStart(2, '0');
+        if (recTimer) recTimer.textContent = `REC ${mm}:${ss}`;
+      }, 500);
+
+      if (document.getElementById('recordAutoMode').value === 'countAndPlay') {
+        startPlayback(false);
+      }
+      showToast('Recording started! Perform your rhythm 4 times!', '🔴');
+    }
+
+    function stopPerformanceRecording() {
+      if (!state.isRecording) return;
+      state.isRecording = false;
+      if (state.compositorInterval) {
+        clearInterval(state.compositorInterval);
+        state.compositorInterval = null;
+      }
+      if (state.recTimerInterval) {
+        clearInterval(state.recTimerInterval);
+        state.recTimerInterval = null;
+      }
+      if (state.mediaRecorder && state.mediaRecorder.state !== 'inactive') {
+        state.mediaRecorder.stop();
+      }
+      stopPlayback();
+
+      const startBtn = document.getElementById('mainStartRecBtn');
+      const livePill = document.getElementById('liveRecPill');
+      const headerDot = document.getElementById('recDot');
+      const headerTxt = document.getElementById('recordBtnText');
+
+      if (startBtn) startBtn.textContent = '🔴 Start Recording (4-Beat Count + 4x Play)';
+      if (livePill) livePill.classList.remove('active');
+      if (headerDot) headerDot.classList.remove('pulse');
+      if (headerTxt) headerTxt.textContent = 'Record Performance Video';
+    }
+
+    // =========================================================================
+    // 9. TOAST NOTIFICATIONS & PAGE INITIALIZATION
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg, icon = '🎄') {
+      const banner = document.getElementById('toastBanner');
+      const pill = document.getElementById('toastPill');
+      if (!banner || !pill) return;
+      pill.innerHTML = `<span>${icon}</span><span>${msg}</span>`;
+      banner.classList.add('visible');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => banner.classList.remove('visible'), 2800);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderStaticStageDetails();
+      renderUnifiedStage();
+      renderGiftMenu();
+      preloadCardRasters();
+
+      const slider = document.getElementById('tempoSlider');
+      const readout = document.getElementById('tempoReadout');
+      if (slider && readout) {
+        slider.addEventListener('input', e => {
+          state.tempo = Number(e.target.value);
+          readout.textContent = `${state.tempo} BPM`;
+        });
+      }
+
+      const trackSel = document.getElementById('trackSelect');
+      if (trackSel) {
+        trackSel.addEventListener('change', e => {
+          state.track = e.target.value;
+          showToast(`Selected track: ${e.target.options[e.target.selectedIndex].text}`, '🎶');
+        });
+      }
+    });
+  </script>
+</body>
+</html>
